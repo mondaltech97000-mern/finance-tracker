@@ -13,16 +13,32 @@ A modern and user-friendly Finance Tracker web application built with Next.js. M
 - **Instant UI Updates** – Expense information updates without manually refreshing the page.
 - **Budget Details** – View expenses and spending information for individual budgets.
 
+## 📸 Screenshots
+
+### 1. Landing Page
+
+![Landing Page](public/landing%20page.png)
+
+### 2. Budget Page
+
+![Budget Page](public/Budget%20page.png)
+
+### 3. Add Expenses Page
+
+![Add Expenses Page](public/Add%20expenses%20page.png)
+
+### 4. Expenses Page
+
+![Expenses Page](public/Expenses%20page.png)
+
 ## 🛠️ Technologies Used
 
-- Next.js
-- JavaScript (React)
-- Tailwind CSS
-- shadcn/ui
-- Drizzle ORM
-- PostgreSQL
-- Clerk Authentication
-- Lucide React
+- **Frontend:** Next.js, React.js, JavaScript
+- **Styling:** Tailwind CSS, shadcn/ui
+- **Authentication:** Clerk
+- **Database:** PostgreSQL
+- **ORM:** Drizzle ORM
+- **Icons:** Lucide React
 
 ## 📂 Project Structure
 
@@ -36,6 +52,7 @@ finance-tracker/
 ├── public/
 ├── utils/
 ├── package.json
+├── package-lock.json
 ├── drizzle.config.js
 └── README.md
 ```
@@ -62,13 +79,16 @@ cd finance-tracker
 npm install
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
 Create a `.env.local` file in the root directory.
 
-Add your required PostgreSQL database connection and Clerk authentication environment variables.
+Add the required environment variables for:
 
-Do not share your secret keys or upload `.env.local` to GitHub.
+- Clerk authentication
+- PostgreSQL database connection
+
+Make sure to use your own credentials. Never upload `.env.local` or expose secret keys on GitHub.
 
 ### 5. Run the development server
 
@@ -87,6 +107,8 @@ This project is actively being developed. More features and improvements will be
 **Finance Tracker**
 
 GitHub: [mondaltech97000-mern](https://github.com/mondaltech97000-mern)
+
+**Project Repository:** [Finance Tracker](https://github.com/mondaltech97000-mern/finance-tracker)
 
 ## 📄 License
 
