@@ -46,27 +46,35 @@
 
 
 ////////////////////////////////////////// anthor oneee
-import React from 'react'
-import Sidenav from './_components/Sidenav'
-import DashboardHeader from './_components/DashboardHeader'
 
-function DashboardLayout({children}) 
-{
+import React from "react";
+import Sidenav from "./_components/Sidenav";
+import DashboardHeader from "./_components/DashboardHeader";
+
+function DashboardLayout({ children }) {
   return (
-    <div>
-      <div className='fixed md:w-64 hidden md:block '>
-        <Sidenav/>
+    <div className="min-h-screen bg-gray-50">
+
+      {/* Fixed Sidebar */}
+      <div className="fixed left-0 top-0 z-40 hidden h-screen md:block md:w-64">
+        <Sidenav />
       </div>
 
-      <div className='md:ml-64 '>
-        <DashboardHeader/>
+      {/* Main Dashboard Content */}
+      <div className="min-h-screen md:ml-64">
 
-        {children}
+        {/* Dashboard Header */}
+        <DashboardHeader />
+
+        {/* Page Content */}
+        <main className="min-w-0">
+          {children}
+        </main>
 
       </div>
 
     </div>
-  )
+  );
 }
 
-export default DashboardLayout
+export default DashboardLayout;

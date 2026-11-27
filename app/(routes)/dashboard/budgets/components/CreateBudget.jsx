@@ -88,7 +88,6 @@ function CreateBudget({ refreshData }) {
       setEmojiIcon("😊");
       setOpenEmojiPicker(false);
       setOpen(false);
-
     } catch (error) {
       console.error("Create Budget Error:", error);
       toast.error("Failed to create budget");
@@ -200,10 +199,12 @@ function CreateBudget({ refreshData }) {
         <DialogContent
           className="
             max-h-[90vh] overflow-y-auto
-            rounded-2xl border-0 p-0 shadow-2xl
+            rounded-2xl border border-slate-200
+            bg-white p-0 shadow-2xl
             sm:max-w-[420px]
             [scrollbar-width:none]
             [&::-webkit-scrollbar]:hidden
+            dark:border-gray-800 dark:bg-gray-950
           "
         >
           {/* Dialog Header */}
@@ -262,6 +263,7 @@ function CreateBudget({ refreshData }) {
                 className="
                   mb-2 block text-xs font-semibold
                   tracking-wide text-slate-700
+                  dark:text-gray-300
                 "
               >
                 CHOOSE BUDGET ICON
@@ -281,6 +283,10 @@ function CreateBudget({ refreshData }) {
                     transition-all duration-200
                     hover:border-indigo-400
                     hover:bg-indigo-50
+                    dark:border-gray-700
+                    dark:bg-gray-900
+                    dark:hover:border-indigo-500
+                    dark:hover:bg-indigo-500/10
                   "
                 >
                   {emojiIcon}
@@ -298,11 +304,13 @@ function CreateBudget({ refreshData }) {
                         mb-2 flex items-center
                         justify-between rounded-lg
                         bg-white px-3 py-2 shadow
+                        dark:bg-gray-800
                       "
                     >
                       <span
                         className="
                           text-xs font-semibold text-slate-700
+                          dark:text-gray-200
                         "
                       >
                         Select an emoji
@@ -314,6 +322,8 @@ function CreateBudget({ refreshData }) {
                         className="
                           text-slate-500
                           hover:text-slate-800
+                          dark:text-gray-400
+                          dark:hover:text-white
                         "
                       >
                         <X size={17} />
@@ -325,6 +335,7 @@ function CreateBudget({ refreshData }) {
                         setEmojiIcon(emojiObject.emoji);
                         setOpenEmojiPicker(false);
                       }}
+                      theme="auto"
                     />
                   </div>
                 )}
@@ -337,6 +348,7 @@ function CreateBudget({ refreshData }) {
                 className="
                   mb-2 block text-xs font-semibold
                   tracking-wide text-slate-700
+                  dark:text-gray-300
                 "
               >
                 BUDGET NAME
@@ -349,10 +361,17 @@ function CreateBudget({ refreshData }) {
                 className="
                   h-11 rounded-xl border-slate-200
                   bg-slate-50 px-4 text-sm font-medium
+                  text-slate-800
                   placeholder:text-xs placeholder:font-normal
                   placeholder:text-slate-400
                   focus-visible:border-indigo-500
                   focus-visible:ring-indigo-100
+                  dark:border-gray-700
+                  dark:bg-gray-900
+                  dark:text-gray-100
+                  dark:placeholder:text-gray-500
+                  dark:focus-visible:border-indigo-500
+                  dark:focus-visible:ring-indigo-500/20
                 "
                 maxLength={50}
               />
@@ -364,6 +383,7 @@ function CreateBudget({ refreshData }) {
                 className="
                   mb-2 block text-xs font-semibold
                   tracking-wide text-slate-700
+                  dark:text-gray-300
                 "
               >
                 MONTHLY BUDGET AMOUNT
@@ -375,6 +395,7 @@ function CreateBudget({ refreshData }) {
                   className="
                     absolute left-4 top-1/2
                     -translate-y-1/2 text-slate-400
+                    dark:text-gray-500
                   "
                 />
 
@@ -388,11 +409,17 @@ function CreateBudget({ refreshData }) {
                   className="
                     h-11 rounded-xl border-slate-200
                     bg-slate-50 pl-11 pr-4
-                    text-sm font-medium
+                    text-sm font-medium text-slate-800
                     placeholder:text-xs placeholder:font-normal
                     placeholder:text-slate-400
                     focus-visible:border-indigo-500
                     focus-visible:ring-indigo-100
+                    dark:border-gray-700
+                    dark:bg-gray-900
+                    dark:text-gray-100
+                    dark:placeholder:text-gray-500
+                    dark:focus-visible:border-indigo-500
+                    dark:focus-visible:ring-indigo-500/20
                   "
                 />
               </div>
@@ -401,6 +428,7 @@ function CreateBudget({ refreshData }) {
                 className="
                   mt-1.5 text-[11px] font-medium
                   leading-relaxed text-slate-400
+                  dark:text-gray-500
                 "
               >
                 Set the maximum amount you want to spend.
@@ -417,8 +445,12 @@ function CreateBudget({ refreshData }) {
               onClick={() => setOpen(false)}
               className="
                 h-10 rounded-xl border-slate-200
-                px-5 text-xs font-semibold
+                bg-white px-5 text-xs font-semibold
                 text-slate-600 hover:bg-slate-100
+                dark:border-gray-700
+                dark:bg-gray-900
+                dark:text-gray-300
+                dark:hover:bg-gray-800
               "
             >
               Cancel
@@ -441,6 +473,7 @@ function CreateBudget({ refreshData }) {
                 hover:bg-indigo-700
                 disabled:cursor-not-allowed
                 disabled:opacity-50
+                dark:shadow-none
               "
             >
               {creating ? (

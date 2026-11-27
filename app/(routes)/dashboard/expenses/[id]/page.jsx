@@ -1,6 +1,6 @@
 
 "use client";
-
+import { getCurrencySettings } from "../../settings/actions";
 import React, { useEffect, use, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -34,9 +34,41 @@ function Expensescreen({ params }) {
 
   const [budgetInfo, setBudgetInfo] = useState(null);
   const [expensesList, setExpensesList] = useState([]);
-
-  // Initial loading
   const [loading, setLoading] = useState(true);
+
+  // Currency Settings
+const [currency, setCurrency] = useState("INR");
+
+useEffect(() => {
+  let isMounted = true;
+
+  const loadCurrency = async () => {
+    try {
+      const result = await getCurrencySettings();
+
+      if (isMounted && result?.success) {
+        setCurrency(result.currency || "INR");
+      }
+    } catch (error) {
+      console.error("Currency loading error:", error);
+    }
+  };
+
+  loadCurrency();
+
+  return () => {
+    isMounted = false;
+  };
+}, []);
+
+const currencySymbol =
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  })
+    .formatToParts(0)
+    .find((part) => part.type === "currency")?.value || currency;
 
   // Delete budget dialog states
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -55,6 +87,9 @@ function Expensescreen({ params }) {
   const [editAmount, setEditAmount] = useState("");
   const [editIcon, setEditIcon] = useState("😊");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+
+  
 
   // Fetch budget information
   const fetchBudgetInfo = async () => {
@@ -241,16 +276,16 @@ function Expensescreen({ params }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/60 p-4 sm:p-6 lg:p-10">
+    <div className="min-h-screen bg-slate-50/60 p-4 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-10">
 
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-800">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
             My Expenses
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Manage your budget and track your spending.
           </p>
         </div>
@@ -270,6 +305,10 @@ function Expensescreen({ params }) {
               hover:-translate-y-0.5 hover:border-red-300
               hover:bg-red-50 hover:shadow-md
               active:translate-y-0 active:scale-95
+              dark:border-red-900/60
+              dark:bg-slate-900 dark:text-red-400
+              dark:hover:border-red-800
+              dark:hover:bg-red-950/40
             "
           >
             <Trash2
@@ -286,14 +325,14 @@ function Expensescreen({ params }) {
 
         {/* Budget Card */}
         {loading ? (
-          <div className="min-h-[220px] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="min-h-[220px] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="animate-pulse space-y-5">
-              <div className="h-4 w-32 rounded bg-slate-200" />
-              <div className="h-8 w-40 rounded bg-slate-200" />
-              <div className="h-3 w-full rounded-full bg-slate-200" />
+              <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-8 w-40 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-3 w-full rounded-full bg-slate-200 dark:bg-slate-700" />
               <div className="flex justify-between">
-                <div className="h-4 w-24 rounded bg-slate-200" />
-                <div className="h-4 w-24 rounded bg-slate-200" />
+                <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" />
               </div>
             </div>
           </div>
@@ -318,6 +357,10 @@ function Expensescreen({ params }) {
                 hover:-translate-y-0.5 hover:border-indigo-200
                 hover:bg-indigo-50 hover:shadow-md
                 active:scale-95
+                dark:border-indigo-800
+                dark:bg-slate-800/95 dark:text-indigo-300
+                dark:hover:border-indigo-700
+                dark:hover:bg-indigo-950/70
               "
             >
               <Pencil size={14} />
@@ -326,7 +369,7 @@ function Expensescreen({ params }) {
 
           </div>
         ) : (
-          <div className="rounded-xl border bg-white p-6 text-slate-500">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
             Budget not found.
           </div>
         )}
@@ -343,11 +386,11 @@ function Expensescreen({ params }) {
       {/* Expense List */}
       <div className="mt-9">
         <div className="mb-4">
-          <h2 className="text-xl font-bold text-slate-800">
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
             Latest Expenses
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             View and manage your recent expenses.
           </p>
         </div>
@@ -366,7 +409,7 @@ function Expensescreen({ params }) {
           className={`
             fixed inset-0 z-[120]
             flex items-center justify-center
-            bg-slate-950/50 p-4 backdrop-blur-md
+            bg-slate-950/60 p-4 backdrop-blur-md
             transition-opacity duration-300
             ${editVisible && !editClosing ? "opacity-100" : "opacity-0"}
           `}
@@ -376,10 +419,11 @@ function Expensescreen({ params }) {
             onClick={(e) => e.stopPropagation()}
             className={`
               relative w-full max-w-md
-              rounded-3xl border border-white/70
-              bg-white p-6 shadow-2xl sm:p-7
+              rounded-3xl border border-slate-200
+              bg-white p-6 text-slate-900 shadow-2xl sm:p-7
               transition-all duration-300
               ease-[cubic-bezier(0.16,1,0.3,1)]
+              dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100
               ${
                 editVisible && !editClosing
                   ? "translate-y-0 scale-100 opacity-100"
@@ -390,15 +434,15 @@ function Expensescreen({ params }) {
             {/* Dialog Header */}
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
                   <Wallet size={24} />
                 </div>
 
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                     Edit Budget
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Update your budget details
                   </p>
                 </div>
@@ -412,6 +456,7 @@ function Expensescreen({ params }) {
                   rounded-full p-2 text-slate-400
                   transition-all duration-300
                   hover:rotate-90 hover:bg-slate-100 hover:text-slate-700
+                  dark:hover:bg-slate-800 dark:hover:text-slate-200
                 "
               >
                 <X size={20} />
@@ -420,7 +465,7 @@ function Expensescreen({ params }) {
 
             {/* Emoji Selection */}
             <div className="relative mt-7">
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Budget Icon
               </label>
 
@@ -434,26 +479,28 @@ function Expensescreen({ params }) {
                   bg-slate-50/70 p-3
                   transition-all duration-300
                   hover:border-indigo-300 hover:bg-indigo-50/50
+                  dark:border-slate-700 dark:bg-slate-800
+                  dark:hover:border-indigo-700 dark:hover:bg-indigo-950/40
                 "
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-3xl shadow-sm">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-3xl shadow-sm dark:bg-slate-700">
                   {editIcon}
                 </span>
 
                 <span className="flex-1 text-left">
-                  <span className="block text-sm font-semibold text-slate-800">
+                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
                     Choose an emoji
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">
+                  <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
                     Select an icon for your budget
                   </span>
                 </span>
 
-                <Smile size={19} className="text-indigo-500" />
+                <Smile size={19} className="text-indigo-500 dark:text-indigo-400" />
               </button>
 
               {showEmojiPicker && (
-                <div className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                <div className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
                   <EmojiPicker
                     onEmojiClick={(emojiData) => {
                       setEditIcon(emojiData.emoji);
@@ -462,6 +509,7 @@ function Expensescreen({ params }) {
                     width="100%"
                     height={350}
                     previewConfig={{ showPreview: false }}
+                    theme="auto"
                   />
                 </div>
               )}
@@ -469,7 +517,7 @@ function Expensescreen({ params }) {
 
             {/* Budget Name */}
             <div className="mt-5">
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Budget Name
               </label>
 
@@ -488,20 +536,24 @@ function Expensescreen({ params }) {
                   placeholder:text-slate-400
                   focus:border-indigo-400 focus:bg-white
                   focus:ring-4 focus:ring-indigo-100
+                  dark:border-slate-700 dark:bg-slate-800
+                  dark:text-slate-100 dark:placeholder:text-slate-500
+                  dark:focus:border-indigo-500 dark:focus:bg-slate-800
+                  dark:focus:ring-indigo-500/20
                 "
               />
             </div>
 
             {/* Budget Amount */}
             <div className="mt-5">
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Budget Amount
               </label>
 
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-slate-500">
-                  ₹
-                </span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-slate-500 dark:text-slate-400">
+  {currencySymbol}
+</span>
 
                 <input
                   type="number"
@@ -520,6 +572,10 @@ function Expensescreen({ params }) {
                     placeholder:text-slate-400
                     focus:border-indigo-400 focus:bg-white
                     focus:ring-4 focus:ring-indigo-100
+                    dark:border-slate-700 dark:bg-slate-800
+                    dark:text-slate-100 dark:placeholder:text-slate-500
+                    dark:focus:border-indigo-500 dark:focus:bg-slate-800
+                    dark:focus:ring-indigo-500/20
                   "
                 />
               </div>
@@ -537,6 +593,8 @@ function Expensescreen({ params }) {
                   transition-all duration-300
                   hover:bg-slate-50 active:scale-95
                   disabled:opacity-50
+                  dark:border-slate-700 dark:text-slate-300
+                  dark:hover:bg-slate-800
                 "
               >
                 Cancel
@@ -555,6 +613,7 @@ function Expensescreen({ params }) {
                   hover:shadow-indigo-300/70
                   active:translate-y-0 active:scale-95
                   disabled:cursor-not-allowed disabled:opacity-60
+                  dark:shadow-indigo-950/40
                 "
               >
                 {editing ? (
@@ -581,7 +640,7 @@ function Expensescreen({ params }) {
           className={`
             fixed inset-0 z-[100]
             flex items-center justify-center
-            bg-slate-950/50 p-4
+            bg-slate-950/60 p-4
             backdrop-blur-md
             transition-opacity duration-500
             ${
@@ -598,11 +657,12 @@ function Expensescreen({ params }) {
             onClick={(e) => e.stopPropagation()}
             className={`
               w-full max-w-md
-              rounded-3xl border border-white/70
-              bg-white p-6 shadow-2xl sm:p-7
+              rounded-3xl border border-slate-200
+              bg-white p-6 text-slate-900 shadow-2xl sm:p-7
               transform-gpu
               transition-all duration-500
               ease-[cubic-bezier(0.16,1,0.3,1)]
+              dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100
               ${
                 dialogVisible && !closing
                   ? "translate-y-0 scale-100 opacity-100"
@@ -612,8 +672,8 @@ function Expensescreen({ params }) {
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 ring-1 ring-red-100">
-                <AlertTriangle size={27} className="text-red-600" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 ring-1 ring-red-100 dark:bg-red-950/40 dark:ring-red-900">
+                <AlertTriangle size={27} className="text-red-600 dark:text-red-400" />
               </div>
 
               <button
@@ -625,6 +685,7 @@ function Expensescreen({ params }) {
                   transition-all duration-300
                   hover:rotate-90 hover:bg-slate-100
                   hover:text-slate-700
+                  dark:hover:bg-slate-800 dark:hover:text-slate-200
                 "
               >
                 <X size={21} />
@@ -635,12 +696,12 @@ function Expensescreen({ params }) {
             <div className="mt-5">
               <h2
                 id="budget-delete-title"
-                className="text-xl font-bold text-slate-900"
+                className="text-xl font-bold text-slate-900 dark:text-slate-100"
               >
                 Delete this budget?
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-slate-500">
+              <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
                 You are about to permanently delete this budget
                 and every expense associated with it.
                 This action cannot be undone.
@@ -648,27 +709,27 @@ function Expensescreen({ params }) {
             </div>
 
             {/* Budget Details */}
-            <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/70 p-4">
+            <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/70 p-4 dark:border-red-900/50 dark:bg-red-950/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-red-500">
+                  <p className="text-xs font-medium uppercase tracking-wider text-red-500 dark:text-red-400">
                     Budget to delete
                   </p>
 
-                  <h3 className="mt-1 font-bold text-slate-800">
+                  <h3 className="mt-1 font-bold text-slate-800 dark:text-slate-100">
                     {budgetInfo?.name || "Selected Budget"}
                   </h3>
                 </div>
 
-                <div className="rounded-xl bg-white p-3 shadow-sm">
-                  <Trash2 size={21} className="text-red-500" />
+                <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-slate-800">
+                  <Trash2 size={21} className="text-red-500 dark:text-red-400" />
                 </div>
               </div>
 
-              <div className="mt-3 border-t border-red-100 pt-3">
-                <p className="text-sm text-slate-600">
+              <div className="mt-3 border-t border-red-100 pt-3 dark:border-red-900/50">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
                   Associated expenses:{" "}
-                  <span className="font-bold text-red-600">
+                  <span className="font-bold text-red-600 dark:text-red-400">
                     {budgetInfo?.totalItem ?? expensesList.length}
                   </span>
                 </p>
@@ -676,7 +737,7 @@ function Expensescreen({ params }) {
             </div>
 
             {/* Confirmation Checkbox */}
-            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-all duration-300 hover:border-red-200 hover:bg-red-50/40">
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-all duration-300 hover:border-red-200 hover:bg-red-50/40 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-950/20">
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -685,14 +746,14 @@ function Expensescreen({ params }) {
                 className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-red-600"
               />
 
-              <span className="text-sm leading-5 text-slate-600">
+              <span className="text-sm leading-5 text-slate-600 dark:text-slate-300">
                 I understand that deleting this budget will also
                 permanently delete all expenses under this budget.
               </span>
             </label>
 
             {/* Safety Message */}
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
               <ShieldCheck size={15} />
               <span>Please confirm before continuing.</span>
             </div>
@@ -709,6 +770,8 @@ function Expensescreen({ params }) {
                   text-slate-600 transition-all duration-300
                   hover:bg-slate-50 active:scale-95
                   disabled:opacity-50
+                  dark:border-slate-700 dark:text-slate-300
+                  dark:hover:bg-slate-800
                 "
               >
                 Cancel
@@ -727,6 +790,8 @@ function Expensescreen({ params }) {
                   hover:bg-red-700 active:scale-95
                   disabled:cursor-not-allowed
                   disabled:bg-slate-300 disabled:shadow-none
+                  dark:shadow-red-950/40
+                  dark:disabled:bg-slate-700
                 "
               >
                 {deleting ? (
