@@ -5,6 +5,7 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import SnowfallManager from "./SnowfallManager";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -35,8 +36,14 @@ export default function RootLayout({ children }) {
             defaultTheme="light"
             enableSystem
           >
-            <Toaster />
-            {children}
+            {/* Winter background and snowfall */}
+            <SnowfallManager />
+
+            {/* Main application content */}
+           <div className="relative z-10 flex min-h-screen flex-col">
+  <Toaster />
+  {children}
+</div>
           </ThemeProvider>
         </body>
       </html>

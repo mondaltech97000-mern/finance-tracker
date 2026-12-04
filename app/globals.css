@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -121,13 +122,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
 }
+
+/* Budget Animation */
 @keyframes budgetFadeIn {
   from {
     opacity: 0;
@@ -139,6 +144,7 @@
     transform: translateY(0);
   }
 }
+
 /* Hide Sidebar Scrollbar */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -148,3 +154,43 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Snowfall Canvas */
+.snowfall-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* Falling Leaves Canvas */
+.leaf-fall-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Prevent Extra Scrollbars */
+html,
+body {
+  overflow-x: hidden;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .snowfall-canvas,
+  .leaf-fall-canvas {
+    animation: none !important;
+  }
+}
+
+

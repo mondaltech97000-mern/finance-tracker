@@ -10,6 +10,8 @@ import {
   Check,
   Palette,
   Sparkles,
+  Snowflake,
+  Leaf,
 } from "lucide-react";
 
 const themes = [
@@ -45,19 +47,67 @@ const themes = [
   },
 ];
 
+const defaultSnowSettings = {
+  count: 150,
+  wind: 0,
+  enabled: true,
+  leafCount: 35,
+  leavesEnabled: false,
+};
+
 export default function AppearanceSettings() {
   const { theme, setTheme, systemTheme } = useTheme();
+
   const [mounted, setMounted] = useState(false);
+  const [snow, setSnow] = useState(defaultSnowSettings);
 
   useEffect(() => {
     setMounted(true);
+
+    try {
+      const saved = localStorage.getItem("winter-snow-settings");
+
+      if (saved) {
+        setSnow({
+          ...defaultSnowSettings,
+          ...JSON.parse(saved),
+        });
+      }
+    } catch {
+      setSnow(defaultSnowSettings);
+    }
   }, []);
+
+  useEffect(() => {
+    if (mounted && theme === "winter") {
+      setTheme("light");
+    }
+  }, [mounted, theme, setTheme]);
+
+  const updateSnow = (newSettings) => {
+    setSnow(newSettings);
+
+    try {
+      localStorage.setItem(
+        "winter-snow-settings",
+        JSON.stringify(newSettings)
+      );
+    } catch (error) {
+      console.error("Could not save animation settings:", error);
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("winter-settings-change", {
+        detail: newSettings,
+      })
+    );
+  };
 
   const activeTheme = theme || "light";
 
   return (
     <div className="space-y-7">
-      {/* Heading */}
+      {/* Appearance Heading */}
       <div>
         <div className="flex items-center gap-2">
           <Palette className="h-5 w-5 text-indigo-600" />
@@ -67,7 +117,7 @@ export default function AppearanceSettings() {
         </div>
 
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          Personalize the look and feel of your Finance Tracker.
+          Personalize your Finance Tracker.
         </p>
       </div>
 
@@ -77,7 +127,7 @@ export default function AppearanceSettings() {
           Choose your theme
         </h4>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {themes.map((item) => {
             const Icon = item.icon;
             const isActive = mounted && activeTheme === item.id;
@@ -93,11 +143,11 @@ export default function AppearanceSettings() {
                     : "border-gray-200 bg-white hover:border-indigo-200 dark:border-gray-700 dark:bg-gray-900"
                 }`}
               >
-                {/* Theme Preview */}
                 <div
                   className={`relative flex h-24 overflow-hidden rounded-lg border ${item.preview}`}
                 >
                   <div className={`w-1/4 ${item.sidebar}`} />
+
                   <div className="flex flex-1 flex-col gap-2 p-2">
                     <div className={`h-2 w-2/3 rounded ${item.content}`} />
                     <div className={`h-2 w-full rounded ${item.content}`} />
@@ -111,7 +161,6 @@ export default function AppearanceSettings() {
                   )}
                 </div>
 
-                {/* Theme Details */}
                 <div className="mt-4 flex items-center gap-2">
                   <Icon
                     className={`h-4 w-4 ${
@@ -141,7 +190,176 @@ export default function AppearanceSettings() {
         </div>
       </div>
 
-      {/* Active Theme Information */}
+      {/* Snowfall Settings */}
+      {mounted && (
+        <>
+          <div className="space-y-5 rounded-xl border border-sky-200 bg-sky-50/70 p-5 dark:border-sky-900 dark:bg-sky-950/30">
+            <div className="flex items-center gap-2">
+              <Snowflake className="h-5 w-5 text-sky-500" />
+              <h4 className="font-semibold text-gray-900 dark:text-white">
+                Snowfall Settings
+              </h4>
+            </div>
+
+            {/* Snow Toggle */}
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  Falling Snow
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Turn snowfall on or off.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  updateSnow({
+                    ...snow,
+                    enabled: !snow.enabled,
+                  })
+                }
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${
+                  snow.enabled ? "bg-sky-600" : "bg-gray-500"
+                }`}
+              >
+                {snow.enabled ? "On" : "Off"}
+              </button>
+            </div>
+
+            {/* Snow Amount */}
+            <div>
+              <div className="mb-2 flex justify-between">
+                <label className="text-sm font-medium text-gray-900 dark:text-white">
+                  Snow Amount
+                </label>
+                <span className="text-sm font-semibold text-sky-600">
+                  {snow.count}
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min="10"
+                max="500"
+                step="10"
+                value={snow.count}
+                onChange={(e) =>
+                  updateSnow({
+                    ...snow,
+                    count: Number(e.target.value),
+                  })
+                }
+                className="w-full accent-sky-600"
+              />
+            </div>
+
+            {/* Wind Strength */}
+            <div>
+              <div className="mb-2 flex justify-between">
+                <label className="text-sm font-medium text-gray-900 dark:text-white">
+                  Wind Strength
+                </label>
+                <span className="text-sm font-semibold text-sky-600">
+                  {snow.wind}
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min="-3"
+                max="3"
+                step="0.5"
+                value={snow.wind}
+                onChange={(e) =>
+                  updateSnow({
+                    ...snow,
+                    wind: Number(e.target.value),
+                  })
+                }
+                className="w-full accent-sky-600"
+              />
+
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Negative: left wind | Positive: right wind
+              </p>
+            </div>
+          </div>
+
+          {/* Falling Leaves Settings */}
+          <div className="space-y-5 rounded-xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+            <div className="flex items-center gap-2">
+              <Leaf className="h-5 w-5 text-amber-600" />
+              <h4 className="font-semibold text-gray-900 dark:text-white">
+                Falling Leaves Settings
+              </h4>
+            </div>
+
+            {/* Leaves Toggle */}
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  Falling Leaves
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Turn the falling leaves animation on or off.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  updateSnow({
+                    ...snow,
+                    leavesEnabled: !snow.leavesEnabled,
+                  })
+                }
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${
+                  snow.leavesEnabled ? "bg-amber-600" : "bg-gray-500"
+                }`}
+              >
+                {snow.leavesEnabled ? "On" : "Off"}
+              </button>
+            </div>
+
+            {/* Leaf Amount */}
+            <div>
+              <div className="mb-2 flex justify-between">
+                <label className="text-sm font-medium text-gray-900 dark:text-white">
+                  Leaf Amount
+                </label>
+
+                <span className="text-sm font-semibold text-amber-600">
+                  {snow.leafCount}
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min="5"
+                max="100"
+                step="5"
+                value={snow.leafCount}
+                onChange={(e) =>
+                  updateSnow({
+                    ...snow,
+                    leafCount: Number(e.target.value),
+                  })
+                }
+                className="w-full accent-amber-600"
+              />
+            </div>
+
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              You can enjoy falling snow and leaves together or separately.
+              Both effects use the same wind setting.
+            </p>
+          </div>
+        </>
+      )}
+
+      {/* Theme Information */}
       <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-white p-2 dark:bg-gray-800">
