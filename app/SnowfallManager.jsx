@@ -2,33 +2,44 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
 import Snowfall from "./Snowfall";
 import LeafFall from "./LeafFall";
 
 const defaultSettings = {
   count: 150,
   wind: 0,
-  enabled: true,
+  enabled: false,
   leafCount: 35,
   leavesEnabled: false,
 };
 
 export default function SnowfallManager() {
+  const { isLoaded, isSignedIn, userId } = useAuth();
+
   const [mounted, setMounted] = useState(false);
   const [settings, setSettings] = useState(defaultSettings);
 
   useEffect(() => {
+    if (!isLoaded) return;
+
     setMounted(true);
 
-    try {
-      const saved = localStorage.getItem("winter-snow-settings");
+    if (!isSignedIn || !userId) {
+      setSettings(defaultSettings);
+      return;
+    }
 
-      if (saved) {
-        setSettings({
-          ...defaultSettings,
-          ...JSON.parse(saved),
-        });
-      }
+    const storageKey = `winter-snow-settings-${userId}`;
+
+    try {
+      const saved = localStorage.getItem(storageKey);
+
+      setSettings(
+        saved
+          ? { ...defaultSettings, ...JSON.parse(saved) }
+          : defaultSettings
+      );
     } catch {
       setSettings(defaultSettings);
     }
@@ -51,9 +62,9 @@ export default function SnowfallManager() {
         handleSettingsChange
       );
     };
-  }, []);
+  }, [isLoaded, isSignedIn, userId]);
 
-  if (!mounted) return null;
+  if (!mounted || !isLoaded || !isSignedIn) return null;
 
   return (
     <>
