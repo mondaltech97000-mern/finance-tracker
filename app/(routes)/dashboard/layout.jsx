@@ -1,70 +1,57 @@
-// "use client"
-// import React, { useEffect } from 'react'
-// import Sidenav from './_components/Sidenav'
-// import DashboardHeader from './_components/DashboardHeader'
-// import { db } from '@/utils/dbconfig'
-// import { Budgets } from '@/utils/schema'
-// import { eq } from 'drizzle-orm'
-// import { useUser } from '@clerk/nextjs'
 
-//  function DashboardLayout({children}) 
-//  {
+"use client";
 
-//     const {user}=useUser();
-       
-//     useEffect(()=>{
-//       user&&checkUserBudgets();
-//     }, [user])
-//   const checkUserBudgets=async()=>{
-//          const result = await db.select()
-//          .from(Budgets) 
-//          .where(eq(Budgets.createdBy,user?.primaryEmailAddress?.emailAddress))
-       
-         
-//      console.log(result); 
+import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
-//    }
-  
-//   return (
-//     <div>
-//       <div className='fixed md:w-64 hidden md:block '>
-//         <Sidenav/>
-//       </div>
-
-//       <div className='md:ml-64 '>
-//         <DashboardHeader/>
-
-//         {children}
-
-//       </div>
-
-//     </div>
-//   )
-// }
-
-// export default DashboardLayout
-
-
-////////////////////////////////////////// anthor oneee
-
-import React from "react";
 import Sidenav from "./_components/Sidenav";
 import DashboardHeader from "./_components/DashboardHeader";
 
 function DashboardLayout({ children }) {
-  return (
-    <div className="min-h-screen bg-gray-50">
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
-      {/* Fixed Sidebar */}
-      <div className="fixed left-0 top-0 z-40 hidden h-screen md:block md:w-64">
+  // Close mobile menu when navigating to another page
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+
+      {/* Desktop Sidebar */}
+      <div className="fixed left-0 top-0 z-40 hidden h-screen w-64 md:block">
+        <Sidenav />
+      </div>
+
+      {/* Mobile Sidebar Overlay */}
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+        />
+      )}
+
+      {/* Mobile Sidebar */}
+      <div
+        className={`fixed left-0 top-0 z-50 h-screen w-64 max-w-[85vw] bg-white shadow-xl transition-transform duration-300 dark:bg-gray-950 md:hidden ${
+          mobileMenuOpen
+            ? "translate-x-0"
+            : "-translate-x-full"
+        }`}
+      >
         <Sidenav />
       </div>
 
       {/* Main Dashboard Content */}
-      <div className="min-h-screen md:ml-64">
+      <div className="min-h-screen min-w-0 md:ml-64">
 
         {/* Dashboard Header */}
-        <DashboardHeader />
+        <DashboardHeader
+          onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        />
 
         {/* Page Content */}
         <main className="min-w-0">
@@ -72,7 +59,6 @@ function DashboardLayout({ children }) {
         </main>
 
       </div>
-
     </div>
   );
 }

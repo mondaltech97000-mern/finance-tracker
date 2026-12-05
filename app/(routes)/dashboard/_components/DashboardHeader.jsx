@@ -3,14 +3,16 @@
 
 import React from "react";
 import { UserButton } from "@clerk/nextjs";
+import { Menu } from "lucide-react";
 
-function DashboardHeader() {
+function DashboardHeader({ onMenuClick }) {
   return (
     <div
       className="
-        flex justify-between items-center
+        sticky top-0 z-30
+        flex items-center justify-between
         border-b border-gray-200
-        bg-white p-5 shadow-sm
+        bg-white p-4 shadow-sm
         transition-colors duration-300
 
         dark:border-gray-800
@@ -18,10 +20,30 @@ function DashboardHeader() {
         dark:shadow-black/20
       "
     >
-      <div>
-        {/* Header content can be added here later */}
-      </div>
+      {/* Mobile Hamburger Button */}
+      <button
+        type="button"
+        onClick={onMenuClick}
+        aria-label="Open navigation menu"
+        className="
+          flex h-10 w-10 items-center justify-center
+          rounded-lg border border-gray-200
+          text-gray-700 transition
+          hover:bg-gray-100
+          md:hidden
 
+          dark:border-gray-700
+          dark:text-white
+          dark:hover:bg-gray-800
+        "
+      >
+        <Menu size={23} />
+      </button>
+
+      {/* Header Content */}
+      <div className="flex-1" />
+
+      {/* Clerk User Profile */}
       <div className="flex items-center">
         <UserButton />
       </div>
