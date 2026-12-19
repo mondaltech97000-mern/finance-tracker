@@ -1,16 +1,22 @@
-
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Loader2, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { createExpense } from "../[id]/actions";
 
+const inputClass =
+  "h-11 rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-brand/20";
+
 function AddExpanses({ budgetId, refreshData }) {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const canSubmit = name.trim() && amount && Number(amount) > 0 && !loading;
 
   const addNewExpense = async () => {
     try {
@@ -35,16 +41,30 @@ function AddExpanses({ budgetId, refreshData }) {
     }
   };
 
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    if (!canSubmit) return;
+
+    addNewExpense();
+  };
+
   return (
-    <div className="flex h-full min-h-[220px] flex-col justify-center rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:shadow-black/20">
+    <div className="group relative flex h-full min-h-[220px] flex-col justify-center overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 hover:border-brand/40 hover:shadow-xl hover:shadow-emerald-500/10">
+      {/* Hover glow */}
+      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand/0 blur-2xl transition-all duration-500 group-hover:bg-brand/20" />
 
-      <h2 className="mb-4 text-lg font-bold text-slate-800 dark:text-white">
-        Add New Expense
-      </h2>
+      <div className="relative mb-4 flex items-center gap-3">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand-dark transition-transform duration-300 group-hover:rotate-90 dark:text-brand">
+          <Plus size={20} />
+        </span>
 
-      <div className="space-y-4">
+        <h2 className="text-lg font-bold text-foreground">Add New Expense</h2>
+      </div>
+
+      <form onSubmit={handleSubmit} className="relative space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">
+          <label className="mb-1.5 block text-sm font-medium text-muted-foreground">
             Expense Name
           </label>
 
@@ -53,12 +73,12 @@ function AddExpanses({ budgetId, refreshData }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={loading}
-            className="border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">
+          <label className="mb-1.5 block text-sm font-medium text-muted-foreground">
             Amount
           </label>
 
@@ -70,23 +90,27 @@ function AddExpanses({ budgetId, refreshData }) {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             disabled={loading}
-            className="border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+            className={inputClass}
           />
         </div>
 
-        <Button
-          className="w-full bg-indigo-600 text-white transition-all duration-300 hover:bg-indigo-700 active:scale-[0.98] dark:bg-indigo-600 dark:hover:bg-indigo-500"
-          onClick={addNewExpense}
-          disabled={
-            !name.trim() ||
-            !amount ||
-            Number(amount) <= 0 ||
-            loading
-          }
-        >
-          {loading ? "Adding..." : "Add New Expense"}
-        </Button>
-      </div>
+        <motion.div whileTap={canSubmit ? { scale: 0.97 } : undefined}>
+          <Button
+            type="submit"
+            disabled={!canSubmit}
+            className="h-11 w-full rounded-xl bg-brand font-semibold text-navy shadow-md shadow-emerald-500/25 transition-all duration-300 hover:bg-brand-dark hover:text-white disabled:opacity-50 disabled:shadow-none"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={17} className="mr-2 animate-spin" />
+                Adding...
+              </>
+            ) : (
+              "Add New Expense"
+            )}
+          </Button>
+        </motion.div>
+      </form>
     </div>
   );
 }

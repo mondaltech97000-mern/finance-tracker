@@ -1,8 +1,9 @@
-
 "use client";
+
 import { getCurrencySettings } from "../../settings/actions";
 import React, { useEffect, use, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, MotionConfig } from "framer-motion";
 import {
   Trash2,
   X,
@@ -27,6 +28,12 @@ import {
 import BudgetItem from "../../budgets/components/BudgetItem";
 import AddExpanses from "../_components/AddExpanses";
 import ExpenseListTable from "../_components/ExpenseListTable";
+import ModalShell from "../../_components/ModalShell";
+
+const fieldClass =
+  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-brand focus:ring-4 focus:ring-brand/20 disabled:opacity-60";
+
+const labelClass = "mb-2 block text-sm font-semibold text-foreground";
 
 function Expensescreen({ params }) {
   const { id } = use(params);
@@ -37,59 +44,52 @@ function Expensescreen({ params }) {
   const [loading, setLoading] = useState(true);
 
   // Currency Settings
-const [currency, setCurrency] = useState("INR");
+  const [currency, setCurrency] = useState("INR");
 
-useEffect(() => {
-  let isMounted = true;
+  useEffect(() => {
+    let isMounted = true;
 
-  const loadCurrency = async () => {
-    try {
-      const result = await getCurrencySettings();
+    const loadCurrency = async () => {
+      try {
+        const result = await getCurrencySettings();
 
-      if (isMounted && result?.success) {
-        setCurrency(result.currency || "INR");
+        if (isMounted && result?.success) {
+          setCurrency(result.currency || "INR");
+        }
+      } catch (error) {
+        console.error("Currency loading error:", error);
       }
-    } catch (error) {
-      console.error("Currency loading error:", error);
-    }
-  };
+    };
 
-  loadCurrency();
+    loadCurrency();
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-const currencySymbol =
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  })
-    .formatToParts(0)
-    .find((part) => part.type === "currency")?.value || currency;
+  const currencySymbol =
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value || currency;
 
   // Delete budget dialog states
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [dialogVisible, setDialogVisible] = useState(false);
-  const [closing, setClosing] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   // Edit budget states
   const [showEditDialog, setShowEditDialog] = useState(false);
-  const [editVisible, setEditVisible] = useState(false);
-  const [editClosing, setEditClosing] = useState(false);
   const [editing, setEditing] = useState(false);
 
   const [editName, setEditName] = useState("");
   const [editAmount, setEditAmount] = useState("");
   const [editIcon, setEditIcon] = useState("😊");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-
-
-  
 
   // Fetch budget information
   const fetchBudgetInfo = async () => {
@@ -115,10 +115,7 @@ const currencySymbol =
 
   // Refresh without showing skeleton
   const refreshData = async () => {
-    await Promise.all([
-      fetchBudgetInfo(),
-      fetchExpensesList(),
-    ]);
+    await Promise.all([fetchBudgetInfo(), fetchExpensesList()]);
   };
 
   // Initial page loading
@@ -136,29 +133,15 @@ const currencySymbol =
     setEditAmount(String(budgetInfo.amount || ""));
     setEditIcon(budgetInfo.icon || "😊");
     setShowEmojiPicker(false);
-    setEditClosing(false);
     setShowEditDialog(true);
-    setEditVisible(false);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setEditVisible(true);
-      });
-    });
   };
 
   // Close Edit Budget Dialog
   const closeEditDialog = () => {
-    if (editing || editClosing) return;
+    if (editing) return;
 
-    setEditClosing(true);
-    setEditVisible(false);
+    setShowEditDialog(false);
     setShowEmojiPicker(false);
-
-    setTimeout(() => {
-      setShowEditDialog(false);
-      setEditClosing(false);
-    }, 350);
   };
 
   // Update Budget
@@ -184,24 +167,14 @@ const currencySymbol =
     try {
       setEditing(true);
 
-      await updateBudget(
-        id,
-        editName,
-        editAmount,
-        editIcon
-      );
+      await updateBudget(id, editName, editAmount, editIcon);
 
       toast.success("Budget updated successfully!", {
         description: "Your budget details have been saved.",
       });
 
-      setEditClosing(true);
-      setEditVisible(false);
-
-      setTimeout(() => {
-        setShowEditDialog(false);
-        setEditClosing(false);
-      }, 350);
+      setShowEditDialog(false);
+      setShowEmojiPicker(false);
 
       await refreshData();
     } catch (error) {
@@ -218,29 +191,14 @@ const currencySymbol =
   // Open Delete Budget Dialog
   const openDeleteDialog = () => {
     setConfirmed(false);
-    setClosing(false);
     setShowDeleteDialog(true);
-    setDialogVisible(false);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setDialogVisible(true);
-      });
-    });
   };
 
   // Close Delete Budget Dialog
   const closeDeleteDialog = () => {
-    if (deleting || closing) return;
+    if (deleting) return;
 
-    setClosing(true);
-    setDialogVisible(false);
-
-    setTimeout(() => {
-      setShowDeleteDialog(false);
-      setClosing(false);
-      setConfirmed(false);
-    }, 500);
+    setShowDeleteDialog(false);
   };
 
   // Delete budget and associated expenses
@@ -253,17 +211,15 @@ const currencySymbol =
       await deleteBudget(id);
 
       toast.success("Budget deleted successfully!", {
-        description:
-          "The budget and all its expenses have been deleted.",
+        description: "The budget and all its expenses have been deleted.",
       });
 
-      setClosing(true);
-      setDialogVisible(false);
+      setShowDeleteDialog(false);
 
       setTimeout(() => {
         router.replace("/dashboard/budgets");
         router.refresh();
-      }, 500);
+      }, 300);
     } catch (error) {
       console.error("Budget deletion error:", error);
 
@@ -276,173 +232,145 @@ const currencySymbol =
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/60 p-4 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-10">
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-hidden bg-background p-4 text-foreground sm:p-6 lg:p-10">
+        {/* Soft background glows */}
+        <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand/10 blur-[100px]" />
+        <div className="pointer-events-none absolute left-1/4 top-1/2 h-72 w-72 rounded-full bg-teal-400/5 blur-[110px]" />
 
-      {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
-            My Expenses
-          </h2>
+        {/* Page Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex flex-wrap items-center justify-between gap-4"
+        >
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">
+              My Expenses
+            </h2>
 
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Manage your budget and track your spending.
-          </p>
-        </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Manage your budget and track your spending.
+            </p>
+          </div>
 
-        {/* Delete Budget Button */}
-        {!loading && budgetInfo && (
-          <button
-            type="button"
-            onClick={openDeleteDialog}
-            className="
-              group flex items-center gap-2
-              rounded-xl border border-red-200
-              bg-white px-4 py-2.5
-              text-sm font-semibold text-red-600
-              shadow-sm
-              transition-all duration-300
-              hover:-translate-y-0.5 hover:border-red-300
-              hover:bg-red-50 hover:shadow-md
-              active:translate-y-0 active:scale-95
-              dark:border-red-900/60
-              dark:bg-slate-900 dark:text-red-400
-              dark:hover:border-red-800
-              dark:hover:bg-red-950/40
-            "
-          >
-            <Trash2
-              size={17}
-              className="transition-transform duration-300 group-hover:rotate-[-10deg]"
-            />
-            Delete Budget
-          </button>
-        )}
-      </div>
+          {/* Delete Budget Button */}
+          {!loading && budgetInfo && (
+            <motion.button
+              type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={openDeleteDialog}
+              className="group flex items-center gap-2 rounded-xl border border-expense/30 bg-card px-4 py-2.5 text-sm font-semibold text-expense shadow-sm transition-colors duration-300 hover:border-expense/60 hover:bg-expense/10"
+            >
+              <Trash2
+                size={17}
+                className="transition-transform duration-300 group-hover:rotate-[-10deg]"
+              />
+              Delete Budget
+            </motion.button>
+          )}
+        </motion.div>
 
-      {/* Budget and Add Expense Cards */}
-      <div className="mt-7 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2">
-
-        {/* Budget Card */}
-        {loading ? (
-          <div className="min-h-[220px] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="animate-pulse space-y-5">
-              <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-700" />
-              <div className="h-8 w-40 rounded bg-slate-200 dark:bg-slate-700" />
-              <div className="h-3 w-full rounded-full bg-slate-200 dark:bg-slate-700" />
-              <div className="flex justify-between">
-                <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" />
-                <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+        {/* Budget and Add Expense Cards */}
+        <div className="relative mt-7 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2">
+          {/* Budget Card */}
+          {loading ? (
+            <div className="min-h-[220px] rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className="animate-pulse space-y-5">
+                <div className="h-4 w-32 rounded bg-muted" />
+                <div className="h-8 w-40 rounded bg-muted" />
+                <div className="h-3 w-full rounded-full bg-muted" />
+                <div className="flex justify-between">
+                  <div className="h-4 w-24 rounded bg-muted" />
+                  <div className="h-4 w-24 rounded bg-muted" />
+                </div>
               </div>
             </div>
-          </div>
-        ) : budgetInfo ? (
-          <div className="relative h-full min-w-0">
-
-            <BudgetItem budget={budgetInfo} />
-
-            {/* Edit Budget Button */}
-            <button
-              type="button"
-              onClick={openEditDialog}
-              title="Edit budget"
-              className="
-                absolute right-12 top-3 z-10
-                flex items-center gap-1.5
-                rounded-lg border border-indigo-100
-                bg-white/95 px-2.5 py-2
-                text-xs font-semibold text-indigo-600
-                shadow-sm backdrop-blur-sm
-                transition-all duration-300
-                hover:-translate-y-0.5 hover:border-indigo-200
-                hover:bg-indigo-50 hover:shadow-md
-                active:scale-95
-                dark:border-indigo-800
-                dark:bg-slate-800/95 dark:text-indigo-300
-                dark:hover:border-indigo-700
-                dark:hover:bg-indigo-950/70
-              "
+          ) : budgetInfo ? (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-full min-w-0"
             >
-              <Pencil size={14} />
-              Edit
-            </button>
+              <BudgetItem budget={budgetInfo} currency={currency} />
 
-          </div>
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-            Budget not found.
-          </div>
-        )}
+              {/* Edit Budget Button */}
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.93 }}
+                onClick={openEditDialog}
+                title="Edit budget"
+                className="absolute right-12 top-3 z-10 flex items-center gap-1.5 rounded-lg border border-brand/30 bg-card/95 px-2.5 py-2 text-xs font-semibold text-brand-dark shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-brand hover:bg-brand/10 dark:text-brand"
+              >
+                <Pencil size={14} />
+                Edit
+              </motion.button>
+            </motion.div>
+          ) : (
+            <div className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
+              Budget not found.
+            </div>
+          )}
 
-        {/* Add Expense */}
-        <div className="h-full min-w-0">
-          <AddExpanses
-            budgetId={id}
-            refreshData={refreshData}
-          />
-        </div>
-      </div>
-
-      {/* Expense List */}
-      <div className="mt-9">
-        <div className="mb-4">
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
-            Latest Expenses
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            View and manage your recent expenses.
-          </p>
-        </div>
-
-        <ExpenseListTable
-          expensesList={expensesList}
-          refreshData={refreshData}
-          budgetId={id}
-        />
-      </div>
-
-      {/* EDIT BUDGET DIALOG */}
-      {showEditDialog && (
-        <div
-          onClick={closeEditDialog}
-          className={`
-            fixed inset-0 z-[120]
-            flex items-center justify-center
-            bg-slate-950/60 p-4 backdrop-blur-md
-            transition-opacity duration-300
-            ${editVisible && !editClosing ? "opacity-100" : "opacity-0"}
-          `}
-        >
-          <form
-            onSubmit={handleUpdateBudget}
-            onClick={(e) => e.stopPropagation()}
-            className={`
-              relative w-full max-w-md
-              rounded-3xl border border-slate-200
-              bg-white p-6 text-slate-900 shadow-2xl sm:p-7
-              transition-all duration-300
-              ease-[cubic-bezier(0.16,1,0.3,1)]
-              dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100
-              ${
-                editVisible && !editClosing
-                  ? "translate-y-0 scale-100 opacity-100"
-                  : "translate-y-5 scale-95 opacity-0"
-              }
-            `}
+          {/* Add Expense */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full min-w-0"
           >
+            <AddExpanses budgetId={id} refreshData={refreshData} />
+          </motion.div>
+        </div>
+
+        {/* Expense List */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-9"
+        >
+          <div className="mb-4">
+            <h2 className="text-xl font-bold text-foreground">
+              Latest Expenses
+            </h2>
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              View and manage your recent expenses.
+            </p>
+          </div>
+
+          <ExpenseListTable
+            expensesList={expensesList}
+            refreshData={refreshData}
+            budgetId={id}
+          />
+        </motion.div>
+
+        {/* EDIT BUDGET DIALOG */}
+        <ModalShell
+          open={showEditDialog}
+          onClose={closeEditDialog}
+          label="Edit budget"
+          z="z-[120]"
+        >
+          <form onSubmit={handleUpdateBudget}>
             {/* Dialog Header */}
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand-dark dark:text-brand">
                   <Wallet size={24} />
                 </div>
 
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-xl font-bold text-foreground">
                     Edit Budget
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Update your budget details
                   </p>
                 </div>
@@ -452,12 +380,7 @@ const currencySymbol =
                 type="button"
                 disabled={editing}
                 onClick={closeEditDialog}
-                className="
-                  rounded-full p-2 text-slate-400
-                  transition-all duration-300
-                  hover:rotate-90 hover:bg-slate-100 hover:text-slate-700
-                  dark:hover:bg-slate-800 dark:hover:text-slate-200
-                "
+                className="rounded-full p-2 text-muted-foreground transition-all duration-300 hover:rotate-90 hover:bg-muted hover:text-foreground"
               >
                 <X size={20} />
               </button>
@@ -465,42 +388,32 @@ const currencySymbol =
 
             {/* Emoji Selection */}
             <div className="relative mt-7">
-              <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Budget Icon
-              </label>
+              <label className={labelClass}>Budget Icon</label>
 
               <button
                 type="button"
                 disabled={editing}
                 onClick={() => setShowEmojiPicker((prev) => !prev)}
-                className="
-                  flex w-full items-center gap-3
-                  rounded-xl border border-slate-200
-                  bg-slate-50/70 p-3
-                  transition-all duration-300
-                  hover:border-indigo-300 hover:bg-indigo-50/50
-                  dark:border-slate-700 dark:bg-slate-800
-                  dark:hover:border-indigo-700 dark:hover:bg-indigo-950/40
-                "
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 transition-all duration-300 hover:border-brand hover:bg-brand/5"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-3xl shadow-sm dark:bg-slate-700">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-card text-3xl shadow-sm">
                   {editIcon}
                 </span>
 
                 <span className="flex-1 text-left">
-                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <span className="block text-sm font-semibold text-foreground">
                     Choose an emoji
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
                     Select an icon for your budget
                   </span>
                 </span>
 
-                <Smile size={19} className="text-indigo-500 dark:text-indigo-400" />
+                <Smile size={19} className="text-brand" />
               </button>
 
               {showEmojiPicker && (
-                <div className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+                <div className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
                   <EmojiPicker
                     onEmojiClick={(emojiData) => {
                       setEditIcon(emojiData.emoji);
@@ -517,9 +430,7 @@ const currencySymbol =
 
             {/* Budget Name */}
             <div className="mt-5">
-              <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Budget Name
-              </label>
+              <label className={labelClass}>Budget Name</label>
 
               <input
                 type="text"
@@ -529,31 +440,18 @@ const currencySymbol =
                 maxLength={100}
                 required
                 disabled={editing}
-                className="
-                  w-full rounded-xl border border-slate-200
-                  bg-slate-50/70 px-4 py-3 text-sm text-slate-800
-                  outline-none transition-all duration-300
-                  placeholder:text-slate-400
-                  focus:border-indigo-400 focus:bg-white
-                  focus:ring-4 focus:ring-indigo-100
-                  dark:border-slate-700 dark:bg-slate-800
-                  dark:text-slate-100 dark:placeholder:text-slate-500
-                  dark:focus:border-indigo-500 dark:focus:bg-slate-800
-                  dark:focus:ring-indigo-500/20
-                "
+                className={fieldClass}
               />
             </div>
 
             {/* Budget Amount */}
             <div className="mt-5">
-              <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Budget Amount
-              </label>
+              <label className={labelClass}>Budget Amount</label>
 
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-slate-500 dark:text-slate-400">
-  {currencySymbol}
-</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-semibold text-muted-foreground">
+                  {currencySymbol}
+                </span>
 
                 <input
                   type="number"
@@ -564,19 +462,7 @@ const currencySymbol =
                   placeholder="Enter budget amount"
                   required
                   disabled={editing}
-                  className="
-                    w-full rounded-xl border border-slate-200
-                    bg-slate-50/70 py-3 pl-9 pr-4
-                    text-sm text-slate-800 outline-none
-                    transition-all duration-300
-                    placeholder:text-slate-400
-                    focus:border-indigo-400 focus:bg-white
-                    focus:ring-4 focus:ring-indigo-100
-                    dark:border-slate-700 dark:bg-slate-800
-                    dark:text-slate-100 dark:placeholder:text-slate-500
-                    dark:focus:border-indigo-500 dark:focus:bg-slate-800
-                    dark:focus:ring-indigo-500/20
-                  "
+                  className={`${fieldClass} pl-10`}
                 />
               </div>
             </div>
@@ -587,15 +473,7 @@ const currencySymbol =
                 type="button"
                 disabled={editing}
                 onClick={closeEditDialog}
-                className="
-                  rounded-xl border border-slate-200
-                  px-5 py-3 text-sm font-semibold text-slate-600
-                  transition-all duration-300
-                  hover:bg-slate-50 active:scale-95
-                  disabled:opacity-50
-                  dark:border-slate-700 dark:text-slate-300
-                  dark:hover:bg-slate-800
-                "
+                className="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-muted-foreground transition-all duration-300 hover:bg-muted active:scale-95 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -603,18 +481,7 @@ const currencySymbol =
               <button
                 type="submit"
                 disabled={editing}
-                className="
-                  flex items-center justify-center gap-2
-                  rounded-xl bg-indigo-600 px-5 py-3
-                  text-sm font-semibold text-white
-                  shadow-lg shadow-indigo-200/70
-                  transition-all duration-300
-                  hover:-translate-y-0.5 hover:bg-indigo-700
-                  hover:shadow-indigo-300/70
-                  active:translate-y-0 active:scale-95
-                  disabled:cursor-not-allowed disabled:opacity-60
-                  dark:shadow-indigo-950/40
-                "
+                className="flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-navy shadow-lg shadow-emerald-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {editing ? (
                   <>
@@ -630,187 +497,126 @@ const currencySymbol =
               </button>
             </div>
           </form>
-        </div>
-      )}
+        </ModalShell>
 
-      {/* DELETE BUDGET CONFIRMATION DIALOG */}
-      {showDeleteDialog && (
-        <div
-          onClick={closeDeleteDialog}
-          className={`
-            fixed inset-0 z-[100]
-            flex items-center justify-center
-            bg-slate-950/60 p-4
-            backdrop-blur-md
-            transition-opacity duration-500
-            ${
-              dialogVisible && !closing
-                ? "opacity-100"
-                : "opacity-0"
-            }
-          `}
+        {/* DELETE BUDGET CONFIRMATION DIALOG */}
+        <ModalShell
+          open={showDeleteDialog}
+          onClose={closeDeleteDialog}
+          label="Delete budget"
+          z="z-[100]"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="budget-delete-title"
-            onClick={(e) => e.stopPropagation()}
-            className={`
-              w-full max-w-md
-              rounded-3xl border border-slate-200
-              bg-white p-6 text-slate-900 shadow-2xl sm:p-7
-              transform-gpu
-              transition-all duration-500
-              ease-[cubic-bezier(0.16,1,0.3,1)]
-              dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100
-              ${
-                dialogVisible && !closing
-                  ? "translate-y-0 scale-100 opacity-100"
-                  : "translate-y-5 scale-95 opacity-0"
-              }
-            `}
-          >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 ring-1 ring-red-100 dark:bg-red-950/40 dark:ring-red-900">
-                <AlertTriangle size={27} className="text-red-600 dark:text-red-400" />
-              </div>
-
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={closeDeleteDialog}
-                className="
-                  rounded-full p-2 text-slate-400
-                  transition-all duration-300
-                  hover:rotate-90 hover:bg-slate-100
-                  hover:text-slate-700
-                  dark:hover:bg-slate-800 dark:hover:text-slate-200
-                "
-              >
-                <X size={21} />
-              </button>
+          {/* Modal Header */}
+          <div className="flex items-start justify-between">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-expense/10 ring-1 ring-expense/20">
+              <AlertTriangle size={27} className="text-expense" />
             </div>
 
-            {/* Message */}
-            <div className="mt-5">
-              <h2
-                id="budget-delete-title"
-                className="text-xl font-bold text-slate-900 dark:text-slate-100"
-              >
-                Delete this budget?
-              </h2>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={closeDeleteDialog}
+              className="rounded-full p-2 text-muted-foreground transition-all duration-300 hover:rotate-90 hover:bg-muted hover:text-foreground"
+            >
+              <X size={21} />
+            </button>
+          </div>
 
-              <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                You are about to permanently delete this budget
-                and every expense associated with it.
-                This action cannot be undone.
+          {/* Message */}
+          <div className="mt-5">
+            <h2 className="text-xl font-bold text-foreground">
+              Delete this budget?
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              You are about to permanently delete this budget and every
+              expense associated with it. This action cannot be undone.
+            </p>
+          </div>
+
+          {/* Budget Details */}
+          <div className="mt-5 rounded-2xl border border-expense/20 bg-expense/5 p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-expense">
+                  Budget to delete
+                </p>
+
+                <h3 className="mt-1 font-bold text-foreground">
+                  {budgetInfo?.name || "Selected Budget"}
+                </h3>
+              </div>
+
+              <div className="rounded-xl bg-card p-3 shadow-sm">
+                <Trash2 size={21} className="text-expense" />
+              </div>
+            </div>
+
+            <div className="mt-3 border-t border-expense/20 pt-3">
+              <p className="text-sm text-muted-foreground">
+                Associated expenses:{" "}
+                <span className="font-bold text-expense">
+                  {budgetInfo?.totalItem ?? expensesList.length}
+                </span>
               </p>
             </div>
-
-            {/* Budget Details */}
-            <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/70 p-4 dark:border-red-900/50 dark:bg-red-950/30">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-red-500 dark:text-red-400">
-                    Budget to delete
-                  </p>
-
-                  <h3 className="mt-1 font-bold text-slate-800 dark:text-slate-100">
-                    {budgetInfo?.name || "Selected Budget"}
-                  </h3>
-                </div>
-
-                <div className="rounded-xl bg-white p-3 shadow-sm dark:bg-slate-800">
-                  <Trash2 size={21} className="text-red-500 dark:text-red-400" />
-                </div>
-              </div>
-
-              <div className="mt-3 border-t border-red-100 pt-3 dark:border-red-900/50">
-                <p className="text-sm text-slate-600 dark:text-slate-300">
-                  Associated expenses:{" "}
-                  <span className="font-bold text-red-600 dark:text-red-400">
-                    {budgetInfo?.totalItem ?? expensesList.length}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {/* Confirmation Checkbox */}
-            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-all duration-300 hover:border-red-200 hover:bg-red-50/40 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-950/20">
-              <input
-                type="checkbox"
-                checked={confirmed}
-                disabled={deleting}
-                onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-red-600"
-              />
-
-              <span className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-                I understand that deleting this budget will also
-                permanently delete all expenses under this budget.
-              </span>
-            </label>
-
-            {/* Safety Message */}
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
-              <ShieldCheck size={15} />
-              <span>Please confirm before continuing.</span>
-            </div>
-
-            {/* Buttons */}
-            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={closeDeleteDialog}
-                className="
-                  rounded-xl border border-slate-200
-                  px-5 py-3 text-sm font-semibold
-                  text-slate-600 transition-all duration-300
-                  hover:bg-slate-50 active:scale-95
-                  disabled:opacity-50
-                  dark:border-slate-700 dark:text-slate-300
-                  dark:hover:bg-slate-800
-                "
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                disabled={!confirmed || deleting}
-                onClick={handleDeleteBudget}
-                className="
-                  flex items-center justify-center gap-2
-                  rounded-xl bg-red-600
-                  px-5 py-3 text-sm font-semibold text-white
-                  shadow-lg shadow-red-200/70
-                  transition-all duration-300
-                  hover:bg-red-700 active:scale-95
-                  disabled:cursor-not-allowed
-                  disabled:bg-slate-300 disabled:shadow-none
-                  dark:shadow-red-950/40
-                  dark:disabled:bg-slate-700
-                "
-              >
-                {deleting ? (
-                  <>
-                    <Loader2 size={17} className="animate-spin" />
-                    Deleting...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 size={17} />
-                    Delete Budget
-                  </>
-                )}
-              </button>
-            </div>
           </div>
-        </div>
-      )}
-    </div>
+
+          {/* Confirmation Checkbox */}
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 transition-all duration-300 hover:border-expense/40 hover:bg-expense/5">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              disabled={deleting}
+              onChange={(e) => setConfirmed(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-red-600"
+            />
+
+            <span className="text-sm leading-5 text-muted-foreground">
+              I understand that deleting this budget will also permanently
+              delete all expenses under this budget.
+            </span>
+          </label>
+
+          {/* Safety Message */}
+          <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+            <ShieldCheck size={15} />
+            <span>Please confirm before continuing.</span>
+          </div>
+
+          {/* Buttons */}
+          <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={closeDeleteDialog}
+              className="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-muted-foreground transition-all duration-300 hover:bg-muted active:scale-95 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              disabled={!confirmed || deleting}
+              onClick={handleDeleteBudget}
+              className="flex items-center justify-center gap-2 rounded-xl bg-expense px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-red-500/25 transition-all duration-300 hover:bg-red-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
+            >
+              {deleting ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 size={17} />
+                  Delete Budget
+                </>
+              )}
+            </button>
+          </div>
+        </ModalShell>
+      </div>
+    </MotionConfig>
   );
 }
 

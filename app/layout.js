@@ -1,11 +1,9 @@
-
 import { Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
-import SnowfallManager from "./SnowfallManager";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -18,8 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Finance Tracker",
-  description: "Manage your personal finances",
+  title: "Finance Tracker | Manage Your Money Smartly",
+  description:
+    "Track your income, expenses and budgets in one place. Take control of your personal finances.",
 };
 
 export default function RootLayout({ children }) {
@@ -30,20 +29,20 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
         className={`${outfit.variable} ${geistMono.variable} h-full antialiased`}
       >
-        <body className="min-h-full flex flex-col">
+        <body
+          className={`${outfit.className} min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0F172A] dark:text-[#F8FAFC]`}
+        >
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
             enableSystem
+            disableTransitionOnChange
           >
-            {/* Winter background and snowfall */}
-            <SnowfallManager />
-
             {/* Main application content */}
-           <div className="relative z-10 flex min-h-screen flex-col">
-  <Toaster />
-  {children}
-</div>
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Toaster />
+              {children}
+            </div>
           </ThemeProvider>
         </body>
       </html>

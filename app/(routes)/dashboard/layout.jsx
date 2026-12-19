@@ -1,8 +1,8 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 
 import Sidenav from "./_components/Sidenav";
 import DashboardHeader from "./_components/DashboardHeader";
@@ -16,30 +16,43 @@ function DashboardLayout({ children }) {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+  // Close mobile menu with the Escape key
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
+  return (
+    <div className="min-h-screen bg-background">
       {/* Desktop Sidebar */}
       <div className="fixed left-0 top-0 z-40 hidden h-screen w-64 md:block">
         <Sidenav />
       </div>
 
       {/* Mobile Sidebar Overlay */}
-      {mobileMenuOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation menu"
-          onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
-        />
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.button
+            key="overlay"
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileMenuOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm md:hidden"
+          />
+        )}
+      </AnimatePresence>
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed left-0 top-0 z-50 h-screen w-64 max-w-[85vw] bg-white shadow-xl transition-transform duration-300 dark:bg-gray-950 md:hidden ${
-          mobileMenuOpen
-            ? "translate-x-0"
-            : "-translate-x-full"
+        className={`fixed left-0 top-0 z-50 h-screen w-64 max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out md:hidden ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <Sidenav />
@@ -47,17 +60,20 @@ function DashboardLayout({ children }) {
 
       {/* Main Dashboard Content */}
       <div className="min-h-screen min-w-0 md:ml-64">
-
-        {/* Dashboard Header */}
         <DashboardHeader
           onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
 
-        {/* Page Content */}
-        <main className="min-w-0">
+        {/* Page Content (fades in on every page change) */}
+        <motion.main
+          key={pathname}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="min-w-0"
+        >
           {children}
-        </main>
-
+        </motion.main>
       </div>
     </div>
   );
