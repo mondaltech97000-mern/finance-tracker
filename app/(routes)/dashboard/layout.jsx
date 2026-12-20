@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import Sidenav from "./_components/Sidenav";
 import DashboardHeader from "./_components/DashboardHeader";
+import QuickActions from "./_components/QuickActions";
 
 function DashboardLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -26,7 +27,8 @@ function DashboardLayout({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    // "tabular-nums" makes every digit the same width, so money columns line up
+    <div className="min-h-screen bg-background tabular-nums">
       {/* Desktop Sidebar */}
       <div className="fixed left-0 top-0 z-40 hidden h-screen w-64 md:block">
         <Sidenav />
@@ -75,6 +77,9 @@ function DashboardLayout({ children }) {
           {children}
         </motion.main>
       </div>
+
+      {/* Floating quick-add button + Ctrl+K search */}
+      <QuickActions />
     </div>
   );
 }

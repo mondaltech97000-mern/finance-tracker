@@ -1,14 +1,11 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Check, Coins, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  getCurrencySettings,
-  saveCurrencySettings,
-} from "../actions";
+import { getCurrencySettings, saveCurrencySettings } from "../actions";
 
 const currencies = [
   { code: "INR", name: "Indian Rupee", symbol: "₹" },
@@ -49,9 +46,7 @@ export default function CurrencySettings() {
     loadSettings();
   }, []);
 
-  const selectedCurrency = currencies.find(
-    (item) => item.code === currency
-  );
+  const selectedCurrency = currencies.find((item) => item.code === currency);
 
   const formatPreview = (amount) => {
     try {
@@ -88,85 +83,144 @@ export default function CurrencySettings() {
   if (loading) {
     return (
       <div className="flex min-h-[220px] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-indigo-500" />
+        <Loader2 className="h-7 w-7 animate-spin text-brand" />
       </div>
     );
   }
 
+  const unchanged = currency === savedCurrency;
+
   return (
     <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-indigo-100 p-3 dark:bg-indigo-500/15">
-            <Coins className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-          </div>
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-brand/10 p-3">
+          <Coins className="h-6 w-6 text-brand-dark dark:text-brand" />
+        </div>
 
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Currency Settings
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Choose your preferred display currency.
-            </p>
-          </div>
+        <div>
+          <h2 className="text-xl font-bold text-foreground">
+            Currency Settings
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Choose your preferred display currency.
+          </p>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+      {/* Currency choices */}
+      <div>
+        <label className="mb-3 block text-sm font-semibold text-foreground">
           Select Currency
         </label>
 
-        <select
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-        >
-          {currencies.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.code} - {item.name} ({item.symbol})
-            </option>
-          ))}
-        </select>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {currencies.map((item, index) => {
+            const active = item.code === currency;
 
-        <div className="mt-5 rounded-xl bg-indigo-50 p-5 dark:bg-indigo-500/10">
-          <p className="text-sm font-medium text-indigo-700 dark:text-indigo-300">
-            Currency Preview
-          </p>
+            return (
+              <motion.button
+                key={item.code}
+                type="button"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: index * 0.04 }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setCurrency(item.code)}
+                aria-pressed={active}
+                className={`relative flex items-center gap-3 rounded-xl border p-3 text-left transition-colors duration-200 ${
+                  active
+                    ? "border-brand bg-brand/10 ring-1 ring-brand/30"
+                    : "border-border bg-background hover:border-brand/50"
+                }`}
+              >
+                <span
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg font-bold transition-colors ${
+                    item.symbol.length > 2 ? "text-[10px]" : "text-sm"
+                  } ${
+                    active ? "bg-brand text-navy" : "bg-muted text-foreground"
+                  }`}
+                >
+                  {item.symbol}
+                </span>
 
-          <p className="mt-2 text-3xl font-bold text-indigo-700 dark:text-indigo-300">
-            {formatPreview(12500)}
-          </p>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-foreground">
+                    {item.code}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {item.name}
+                  </span>
+                </span>
 
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Example amount displayed in {selectedCurrency?.name}.
-          </p>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Saved currency: {savedCurrency}
-          </p>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || currency === savedCurrency}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : currency === savedCurrency ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-
-            {saving ? "Saving..." : currency === savedCurrency ? "Saved" : "Save Currency"}
-          </button>
+                {active && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                    className="absolute right-2 top-2 text-brand"
+                  >
+                    <Check size={15} strokeWidth={3} />
+                  </motion.span>
+                )}
+              </motion.button>
+            );
+          })}
         </div>
       </div>
 
+      {/* Preview */}
+      <div className="relative overflow-hidden rounded-2xl bg-navy p-6 text-white">
+        <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-brand/30 blur-3xl" />
+
+        <div className="relative">
+          <p className="text-sm font-medium text-slate-300">
+            Currency Preview
+          </p>
+
+          <motion.p
+            key={currency}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="mt-2 text-3xl font-bold text-brand"
+          >
+            {formatPreview(12500)}
+          </motion.p>
+
+          <p className="mt-1 text-xs text-slate-400">
+            Example amount displayed in {selectedCurrency?.name}.
+          </p>
+        </div>
+      </div>
+
+      {/* Save */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          Saved currency: {savedCurrency}
+        </p>
+
+        <motion.button
+          type="button"
+          whileTap={!saving && !unchanged ? { scale: 0.95 } : undefined}
+          onClick={handleSave}
+          disabled={saving || unchanged}
+          className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-navy shadow-md shadow-emerald-500/25 transition-colors hover:bg-brand-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+        >
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : unchanged ? (
+            <Check className="h-4 w-4" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+
+          {saving ? "Saving..." : unchanged ? "Saved" : "Save Currency"}
+        </motion.button>
+      </div>
+
+      {/* Info */}
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/20 dark:bg-amber-500/10">
         <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
           Important information

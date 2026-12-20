@@ -40,7 +40,7 @@ export default function RootLayout({ children }) {
           >
             {/* Main application content */}
             <div className="relative z-10 flex min-h-screen flex-col">
-              <Toaster />
+            <Toaster position="top-right" />
               {children}
             </div>
           </ThemeProvider>

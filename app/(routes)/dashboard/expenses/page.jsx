@@ -18,6 +18,7 @@ import { getAllExpenses } from "./[id]/actions";
 import ExpenseListTable from "./_components/ExpenseListTable";
 import { getCurrencySettings } from "../settings/actions";
 import AnimatedNumber from "../_components/AnimatedNumber";
+import FinanceBarChart from "../_components/FinanceBarChart";
 
 const stagger = {
   hidden: {},
@@ -185,8 +186,6 @@ function Expenses() {
 
     return Object.values(groups);
   }, [filteredExpenses, chartType]);
-
-  const maxChartAmount = Math.max(...chartData.map((item) => item.amount), 1);
 
   // Month options
   const monthOptions = useMemo(() => {
@@ -379,50 +378,20 @@ function Expenses() {
               </div>
 
               {chartData.length > 0 ? (
-                <div className="mt-8 overflow-x-auto pb-3">
-                  <div
-                    className="flex h-64 min-w-full items-end gap-4 border-b border-border px-2"
-                    style={{
-                      minWidth:
-                        chartType === "daily"
-                          ? `${Math.max(chartData.length * 55, 500)}px`
-                          : "100%",
-                    }}
-                  >
-                    {chartData.map((item, index) => {
-                      const height = Math.max(
-                        (item.amount / maxChartAmount) * 180,
-                        5
-                      );
-
-                      return (
-                        <div
-                          key={`${chartType}-${item.label}-${index}`}
-                          className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-                        >
-                          <span className="text-[11px] font-semibold text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-                            {formatAmount(item.amount)}
-                          </span>
-
-                          <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height }}
-                            transition={{
-                              duration: 0.8,
-                              delay: Math.min(index, 15) * 0.03,
-                              ease: "easeOut",
-                            }}
-                            className="w-full max-w-12 rounded-t-lg bg-linear-to-t from-red-500 to-rose-400 transition-all duration-300 group-hover:brightness-110"
-                            title={formatAmount(item.amount)}
-                          />
-
-                          <span className="whitespace-nowrap text-[11px] font-medium text-muted-foreground">
-                            {item.label}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
+                <div className="mt-8">
+                  <FinanceBarChart
+                    key={chartType}
+                    data={chartData}
+                    series={[
+                      { key: "amount", name: "Spent", color: "#ef4444" },
+                    ]}
+                    formatValue={formatAmount}
+                    minWidth={
+                      chartType === "daily"
+                        ? Math.max(chartData.length * 55, 500)
+                        : undefined
+                    }
+                  />
                 </div>
               ) : (
                 <div className="flex h-64 flex-col items-center justify-center text-center">

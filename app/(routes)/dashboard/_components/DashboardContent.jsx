@@ -31,6 +31,7 @@ import {
   updateSavingsGoal,
   deleteSavingsGoal,
 } from "./savingsActions";
+import FinanceBarChart from "./FinanceBarChart";
 
 const COLORS = [
   "#10b981",
@@ -279,11 +280,6 @@ function DashboardContent({
 
     return weeks;
   }, [expenses, incomes, month, year]);
-
-  const maxWeeklyAmount = Math.max(
-    ...weeklyData.map((week) => Math.max(week.income, week.expense)),
-    1
-  );
 
   // --------------------------------------------------
   // BUDGET SUMMARY DONUT
@@ -746,54 +742,14 @@ function DashboardContent({
             </div>
 
             <div className="mt-8">
-              <div className="flex h-56 items-end justify-around gap-3 border-b border-border pb-2">
-                {weeklyData.map((week) => {
-                  const incomeHeight = (week.income / maxWeeklyAmount) * 100;
-                  const expenseHeight = (week.expense / maxWeeklyAmount) * 100;
-
-                  return (
-                    <div
-                      key={week.label}
-                      className="flex h-full flex-1 flex-col items-center justify-end"
-                    >
-                      <div className="flex h-full w-full items-end justify-center gap-1 sm:gap-3">
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{
-                            height: `${Math.max(
-                              incomeHeight,
-                              week.income > 0 ? 3 : 0
-                            )}%`,
-                          }}
-                          transition={{ duration: 0.9, ease: "easeOut" }}
-                          className="w-5 max-w-8 rounded-t-md bg-brand transition-colors hover:bg-brand-dark sm:w-8"
-                          title={`Income: ${formatMoney(week.income)}`}
-                        />
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{
-                            height: `${Math.max(
-                              expenseHeight,
-                              week.expense > 0 ? 3 : 0
-                            )}%`,
-                          }}
-                          transition={{
-                            duration: 0.9,
-                            delay: 0.1,
-                            ease: "easeOut",
-                          }}
-                          className="w-5 max-w-8 rounded-t-md bg-expense/90 transition-colors hover:bg-expense sm:w-8"
-                          title={`Expenses: ${formatMoney(week.expense)}`}
-                        />
-                      </div>
-
-                      <span className="mt-3 text-[10px] font-medium text-muted-foreground sm:text-xs">
-                        {week.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+              <FinanceBarChart
+                data={weeklyData}
+                series={[
+                  { key: "income", name: "Income", color: "#10b981" },
+                  { key: "expense", name: "Expenses", color: "#ef4444" },
+                ]}
+                formatValue={formatMoney}
+              />
 
               <p className="mt-3 text-center text-xs text-muted-foreground">
                 Weekly comparison for {monthName}

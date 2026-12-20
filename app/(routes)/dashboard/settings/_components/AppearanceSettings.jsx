@@ -1,385 +1,170 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { useAuth } from "@clerk/nextjs";
+import { motion } from "framer-motion";
+import { Palette, Sun, Moon, Monitor, Check } from "lucide-react";
 
-import {
-  Settings,
-  Palette,
-  Coins,
-  Bell,
-  ShieldCheck,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
+const options = [
+  { id: "light", label: "Light", description: "Clean and bright", icon: Sun },
+  { id: "dark", label: "Dark", description: "Easy on the eyes", icon: Moon },
+  {
+    id: "system",
+    label: "System",
+    description: "Match your device",
+    icon: Monitor,
+  },
+];
 
-const defaultSnowSettings = {
-  count: 150,
-  wind: 0,
-  enabled: false,
-  leafCount: 35,
-  leavesEnabled: false,
-};
+// Small preview of how each theme looks
+function ThemePreview({ mode }) {
+  const light = { page: "#F8FAFC", card: "#FFFFFF", line: "#CBD5E1" };
+  const dark = { page: "#0F172A", card: "#1E293B", line: "#334155" };
+
+  const render = (colors) => (
+    <div
+      className="flex h-full w-full gap-1.5 p-2"
+      style={{ background: colors.page }}
+    >
+      <div className="w-1/4 rounded bg-[#0F172A] ring-1 ring-white/10" />
+      <div className="flex flex-1 flex-col gap-1.5">
+        <div
+          className="h-3 w-2/3 rounded"
+          style={{ background: colors.line }}
+        />
+        <div
+          className="flex-1 rounded p-1.5"
+          style={{ background: colors.card }}
+        >
+          <div className="h-1.5 w-full rounded-full bg-emerald-500" />
+          <div
+            className="mt-1.5 h-1.5 w-2/3 rounded-full"
+            style={{ background: colors.line }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  if (mode === "system") {
+    return (
+      <div className="relative h-full w-full">
+        <div className="absolute inset-0">{render(light)}</div>
+        <div
+          className="absolute inset-0"
+          style={{ clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }}
+        >
+          {render(dark)}
+        </div>
+      </div>
+    );
+  }
+
+  return render(mode === "dark" ? dark : light);
+}
 
 export default function AppearanceSettings() {
   const { theme, setTheme } = useTheme();
-  const { isLoaded, isSignedIn, userId } = useAuth();
-
   const [mounted, setMounted] = useState(false);
-  const [snow, setSnow] = useState(defaultSnowSettings);
 
-  // Load component after mounting
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Load animation settings for the signed-in user
-  useEffect(() => {
-    if (!isLoaded || !isSignedIn || !userId) {
-      setSnow(defaultSnowSettings);
-      return;
-    }
-
-    const storageKey = `winter-snow-settings-${userId}`;
-
-    try {
-      const saved = localStorage.getItem(storageKey);
-
-      setSnow(
-        saved
-          ? {
-              ...defaultSnowSettings,
-              ...JSON.parse(saved),
-            }
-          : defaultSnowSettings
-      );
-    } catch (error) {
-      console.error("Could not load animation settings:", error);
-      setSnow(defaultSnowSettings);
-    }
-  }, [isLoaded, isSignedIn, userId]);
-
-  // Keep winter theme from changing the normal app theme
+  // Clean up the old "winter" theme if it is still saved in this browser
   useEffect(() => {
     if (theme === "winter") {
       setTheme("light");
     }
   }, [theme, setTheme]);
 
-  // Update and save animation settings
-  const updateSnow = (newSettings) => {
-    if (!isLoaded || !isSignedIn || !userId) return;
-
-    setSnow(newSettings);
-
-    const storageKey = `winter-snow-settings-${userId}`;
-
-    try {
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify(newSettings)
-      );
-    } catch (error) {
-      console.error("Could not save animation settings:", error);
-    }
-
-    window.dispatchEvent(
-      new CustomEvent("winter-settings-change", {
-        detail: newSettings,
-      })
-    );
-  };
-
-  if (!mounted) return null;
+  if (!mounted) {
+    return <div className="h-64 animate-pulse rounded-2xl bg-muted" />;
+  }
 
   return (
     <div className="space-y-6">
-
-      {/* Appearance Section */}
-      <div className="rounded-2xl border bg-white p-5 shadow-sm dark:bg-gray-900">
-        <div className="mb-5 flex items-center gap-3">
-          <div className="rounded-xl bg-purple-100 p-3 dark:bg-purple-900/30">
-            <Palette className="h-5 w-5 text-purple-600" />
-          </div>
-
-          <div>
-            <h2 className="text-lg font-semibold">
-              Appearance
-            </h2>
-
-            <p className="text-sm text-gray-500">
-              Customize how your dashboard looks
-            </p>
-          </div>
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="rounded-xl bg-brand/10 p-3">
+          <Palette className="h-6 w-6 text-brand-dark dark:text-brand" />
         </div>
 
-        <div className="space-y-3">
-          <label className="block text-sm font-medium">
-            Choose your theme
-          </label>
-
-          <div className="grid grid-cols-3 gap-3">
-            {["light", "dark", "system"].map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setTheme(item)}
-                className={`rounded-xl border p-3 text-sm font-medium capitalize transition ${
-                  theme === item
-                    ? "border-purple-500 bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
-                    : "border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Animation Settings - Signed-in users only */}
-      {isLoaded && isSignedIn && userId && (
-        <div className="rounded-2xl border bg-white p-5 shadow-sm dark:bg-gray-900">
-
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-xl bg-blue-100 p-3 dark:bg-blue-900/30">
-              <Sparkles className="h-5 w-5 text-blue-600" />
-            </div>
-
-            <div>
-              <h2 className="text-lg font-semibold">
-                Background Animations
-              </h2>
-
-              <p className="text-sm text-gray-500">
-                Enable or disable visual effects
-              </p>
-            </div>
-          </div>
-
-          {/* Snowfall */}
-          <div className="space-y-4 border-b pb-5 dark:border-gray-700">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h3 className="font-medium">
-                  Snowfall Effect
-                </h3>
-
-                <p className="text-sm text-gray-500">
-                  Show falling snow on your dashboard
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  updateSnow({
-                    ...snow,
-                    enabled: !snow.enabled,
-                  })
-                }
-                aria-label="Toggle snowfall"
-                aria-pressed={snow.enabled}
-                className={`relative h-6 w-11 rounded-full transition ${
-                  snow.enabled ? "bg-purple-600" : "bg-gray-300"
-                }`}
-              >
-                <span
-                  className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${
-                    snow.enabled ? "left-6" : "left-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            {snow.enabled && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm text-gray-600 dark:text-gray-300">
-                    Snowflake count
-                  </label>
-
-                  <span className="text-sm font-semibold">
-                    {snow.count}
-                  </span>
-                </div>
-
-                <input
-                  type="range"
-                  min="10"
-                  max="500"
-                  step="10"
-                  value={snow.count}
-                  onChange={(e) =>
-                    updateSnow({
-                      ...snow,
-                      count: Number(e.target.value),
-                    })
-                  }
-                  className="w-full accent-purple-600"
-                />
-
-                <div className="flex items-center justify-between">
-                  <label className="text-sm text-gray-600 dark:text-gray-300">
-                    Wind strength
-                  </label>
-
-                  <span className="text-sm font-semibold">
-                    {snow.wind}
-                  </span>
-                </div>
-
-                <input
-                  type="range"
-                  min="-3"
-                  max="3"
-                  step="0.5"
-                  value={snow.wind}
-                  onChange={(e) =>
-                    updateSnow({
-                      ...snow,
-                      wind: Number(e.target.value),
-                    })
-                  }
-                  className="w-full accent-purple-600"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Falling Leaves */}
-          <div className="space-y-4 pt-5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h3 className="font-medium">
-                  Falling Leaves Effect
-                </h3>
-
-                <p className="text-sm text-gray-500">
-                  Show falling leaves on your dashboard
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  updateSnow({
-                    ...snow,
-                    leavesEnabled: !snow.leavesEnabled,
-                  })
-                }
-                aria-label="Toggle falling leaves"
-                aria-pressed={snow.leavesEnabled}
-                className={`relative h-6 w-11 rounded-full transition ${
-                  snow.leavesEnabled
-                    ? "bg-purple-600"
-                    : "bg-gray-300"
-                }`}
-              >
-                <span
-                  className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${
-                    snow.leavesEnabled ? "left-6" : "left-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            {snow.leavesEnabled && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm text-gray-600 dark:text-gray-300">
-                    Leaf count
-                  </label>
-
-                  <span className="text-sm font-semibold">
-                    {snow.leafCount}
-                  </span>
-                </div>
-
-                <input
-                  type="range"
-                  min="5"
-                  max="150"
-                  step="5"
-                  value={snow.leafCount}
-                  onChange={(e) =>
-                    updateSnow({
-                      ...snow,
-                      leafCount: Number(e.target.value),
-                    })
-                  }
-                  className="w-full accent-purple-600"
-                />
-              </div>
-            )}
-          </div>
-
-          <p className="mt-5 text-xs text-gray-500">
-            Your animation preferences are saved separately for your account on this browser.
+        <div>
+          <h2 className="text-xl font-bold text-foreground">Appearance</h2>
+          <p className="text-sm text-muted-foreground">
+            Customize how your dashboard looks.
           </p>
         </div>
-      )}
+      </div>
 
-      {/* Other Settings Sections */}
-      <div className="rounded-2xl border bg-white p-5 shadow-sm dark:bg-gray-900">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-green-100 p-3 dark:bg-green-900/30">
-              <Coins className="h-5 w-5 text-green-600" />
-            </div>
+      {/* Theme choices */}
+      <div>
+        <label className="mb-3 block text-sm font-semibold text-foreground">
+          Choose your theme
+        </label>
 
-            <div>
-              <h2 className="font-semibold">Currency</h2>
-              <p className="text-sm text-gray-500">
-                Manage your preferred currency
-              </p>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {options.map((option, index) => {
+            const Icon = option.icon;
+            const active = theme === option.id;
 
-          <ChevronRight className="h-5 w-5 text-gray-400" />
+            return (
+              <motion.button
+                key={option.id}
+                type="button"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                whileHover={{ y: -4 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setTheme(option.id)}
+                aria-pressed={active}
+                className={`relative rounded-2xl border p-3 text-left transition-colors duration-300 ${
+                  active
+                    ? "border-brand bg-brand/5 ring-2 ring-brand/30"
+                    : "border-border bg-card hover:border-brand/40"
+                }`}
+              >
+                <div className="h-24 overflow-hidden rounded-xl border border-border">
+                  <ThemePreview mode={option.id} />
+                </div>
+
+                <div className="mt-3 flex items-center gap-2">
+                  <Icon
+                    size={17}
+                    className={active ? "text-brand" : "text-muted-foreground"}
+                  />
+
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {option.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {option.description}
+                    </p>
+                  </div>
+                </div>
+
+                {active && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                    className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-brand text-navy shadow-md"
+                  >
+                    <Check size={14} strokeWidth={3} />
+                  </motion.span>
+                )}
+              </motion.button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-white p-5 shadow-sm dark:bg-gray-900">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-yellow-100 p-3 dark:bg-yellow-900/30">
-              <Bell className="h-5 w-5 text-yellow-600" />
-            </div>
-
-            <div>
-              <h2 className="font-semibold">Notifications</h2>
-              <p className="text-sm text-gray-500">
-                Manage notification preferences
-              </p>
-            </div>
-          </div>
-
-          <ChevronRight className="h-5 w-5 text-gray-400" />
-        </div>
-      </div>
-
-      <div className="rounded-2xl border bg-white p-5 shadow-sm dark:bg-gray-900">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-blue-100 p-3 dark:bg-blue-900/30">
-              <ShieldCheck className="h-5 w-5 text-blue-600" />
-            </div>
-
-            <div>
-              <h2 className="font-semibold">Privacy & Security</h2>
-              <p className="text-sm text-gray-500">
-                Manage account security settings
-              </p>
-            </div>
-          </div>
-
-          <ChevronRight className="h-5 w-5 text-gray-400" />
-        </div>
-      </div>
-
+      <p className="text-xs text-muted-foreground">
+        Your theme choice is remembered the next time you visit.
+      </p>
     </div>
   );
 }
