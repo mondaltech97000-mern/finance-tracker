@@ -253,8 +253,8 @@ function ExpenseListTable({ expensesList = [], refreshData, budgetId }) {
     <div className="mt-4">
       {/* EXPENSE TABLE */}
       <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
-        {/* TABLE HEADER */}
-        <div className="grid min-w-[600px] grid-cols-4 bg-muted/60 p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {/* TABLE HEADER (tablet / desktop only) */}
+        <div className="hidden min-w-[600px] grid-cols-4 bg-muted/60 p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground md:grid">
           <h2>Name</h2>
           <h2>Amount</h2>
           <h2>Date / Transactions</h2>
@@ -275,10 +275,46 @@ function ExpenseListTable({ expensesList = [], refreshData, budgetId }) {
                   duration: 0.4,
                   delay: Math.min(groupIndex, 10) * 0.04,
                 }}
-                className="border-t border-border"
+                className="border-t border-border first:border-t-0 md:first:border-t"
               >
-                {/* GROUP SUMMARY */}
-                <div className="grid min-w-[600px] grid-cols-4 items-center bg-card p-4 text-sm transition-colors duration-300 hover:bg-muted/50">
+                {/* GROUP SUMMARY: PHONE */}
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.key)}
+                  aria-expanded={isExpanded}
+                  className="flex w-full items-center gap-3 bg-card p-4 text-left transition-colors duration-300 active:bg-muted/60 md:hidden"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-dark dark:text-brand">
+                    <motion.span
+                      animate={{ rotate: isExpanded ? 90 : 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="flex"
+                    >
+                      <ChevronRight size={18} />
+                    </motion.span>
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-foreground">
+                      {group.name}
+                    </span>
+
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Layers size={13} className="text-brand" />
+                      {group.expenses.length}{" "}
+                      {group.expenses.length === 1
+                        ? "transaction"
+                        : "transactions"}
+                    </span>
+                  </span>
+
+                  <span className="shrink-0 text-sm font-bold text-expense">
+                    {formatAmount(group.totalAmount)}
+                  </span>
+                </button>
+
+                {/* GROUP SUMMARY: TABLET / DESKTOP */}
+                <div className="hidden min-w-[600px] grid-cols-4 items-center bg-card p-4 text-sm transition-colors duration-300 hover:bg-muted/50 md:grid">
                   {/* GROUP NAME */}
                   <button
                     type="button"
@@ -336,7 +372,7 @@ function ExpenseListTable({ expensesList = [], refreshData, budgetId }) {
                       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className="min-w-[600px] border-t border-border bg-muted/40">
+                      <div className="border-t border-border bg-muted/40 md:min-w-[600px]">
                         {group.expenses.map((expense, index) => (
                           <motion.div
                             key={expense.id}
@@ -346,52 +382,95 @@ function ExpenseListTable({ expensesList = [], refreshData, budgetId }) {
                               duration: 0.3,
                               delay: Math.min(index, 8) * 0.04,
                             }}
-                            className="grid grid-cols-4 items-center border-b border-border p-4 pl-8 text-sm transition-colors duration-300 last:border-b-0 hover:bg-card"
+                            className="border-b border-border transition-colors duration-300 last:border-b-0 hover:bg-card"
                           >
-                            {/* EXPENSE NAME */}
-                            <div className="flex items-center gap-2">
-                              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                            {/* PHONE ROW */}
+                            <div className="flex items-center gap-3 py-3 pl-6 pr-3 md:hidden">
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
 
-                              <h2 className="font-medium text-foreground">
-                                {expense.name}
-                              </h2>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-medium text-foreground">
+                                  {expense.name}
+                                </p>
+
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                  <span className="font-semibold text-expense">
+                                    {formatAmount(expense.amount)}
+                                  </span>{" "}
+                                  · {formatDate(expense.createdAt)}
+                                </p>
+                              </div>
+
+                              <div className="flex shrink-0 gap-1">
+                                <button
+                                  type="button"
+                                  title="Edit expense"
+                                  aria-label="Edit expense"
+                                  onClick={() => openEditDialog(expense)}
+                                  className="grid h-10 w-10 place-items-center rounded-lg text-brand-dark transition-all active:scale-90 active:bg-brand/10 dark:text-brand"
+                                >
+                                  <Pencil size={17} />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  title="Delete expense"
+                                  aria-label="Delete expense"
+                                  onClick={() => openDialog(expense)}
+                                  className="grid h-10 w-10 place-items-center rounded-lg text-expense transition-all active:scale-90 active:bg-expense/10"
+                                >
+                                  <Trash2 size={17} />
+                                </button>
+                              </div>
                             </div>
 
-                            {/* INDIVIDUAL AMOUNT */}
-                            <h2 className="font-semibold text-expense">
-                              {formatAmount(expense.amount)}
-                            </h2>
+                            {/* TABLET / DESKTOP ROW */}
+                            <div className="hidden grid-cols-4 items-center p-4 pl-8 text-sm md:grid">
+                              {/* EXPENSE NAME */}
+                              <div className="flex items-center gap-2">
+                                <span className="h-1.5 w-1.5 rounded-full bg-brand" />
 
-                            {/* INDIVIDUAL DATE */}
-                            <h2 className="text-muted-foreground">
-                              {formatDate(expense.createdAt)}
-                            </h2>
+                                <h2 className="font-medium text-foreground">
+                                  {expense.name}
+                                </h2>
+                              </div>
 
-                            {/* EDIT AND DELETE ACTIONS */}
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                title="Edit expense"
-                                onClick={() => openEditDialog(expense)}
-                                className="group rounded-lg p-2 text-brand-dark transition-all duration-300 hover:bg-brand/10 active:scale-90 dark:text-brand"
-                              >
-                                <Pencil
-                                  size={17}
-                                  className="transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110"
-                                />
-                              </button>
+                              {/* INDIVIDUAL AMOUNT */}
+                              <h2 className="font-semibold text-expense">
+                                {formatAmount(expense.amount)}
+                              </h2>
 
-                              <button
-                                type="button"
-                                title="Delete expense"
-                                onClick={() => openDialog(expense)}
-                                className="group rounded-lg p-2 text-expense transition-all duration-300 hover:bg-expense/10 active:scale-90"
-                              >
-                                <Trash2
-                                  size={18}
-                                  className="transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110"
-                                />
-                              </button>
+                              {/* INDIVIDUAL DATE */}
+                              <h2 className="text-muted-foreground">
+                                {formatDate(expense.createdAt)}
+                              </h2>
+
+                              {/* EDIT AND DELETE ACTIONS */}
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  title="Edit expense"
+                                  onClick={() => openEditDialog(expense)}
+                                  className="group rounded-lg p-2 text-brand-dark transition-all duration-300 hover:bg-brand/10 active:scale-90 dark:text-brand"
+                                >
+                                  <Pencil
+                                    size={17}
+                                    className="transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110"
+                                  />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  title="Delete expense"
+                                  onClick={() => openDialog(expense)}
+                                  className="group rounded-lg p-2 text-expense transition-all duration-300 hover:bg-expense/10 active:scale-90"
+                                >
+                                  <Trash2
+                                    size={18}
+                                    className="transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110"
+                                  />
+                                </button>
+                              </div>
                             </div>
                           </motion.div>
                         ))}

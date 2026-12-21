@@ -463,80 +463,141 @@ export default function IncomeManager({ incomes: initialIncomes = [] }) {
               </motion.button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[650px] text-left">
-                <thead>
-                  <tr className="bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
-                    <th className="px-6 py-4 font-semibold">Income Source</th>
+            <>
+              {/* PHONE: one card per income record */}
+              <ul className="divide-y divide-border md:hidden">
+                {sortedIncomes.map((income, index) => (
+                  <motion.li
+                    key={income.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.35,
+                      delay: Math.min(index, 10) * 0.04,
+                    }}
+                    className="flex items-center gap-3 px-4 py-4"
+                  >
+                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-dark dark:text-brand">
+                      <ArrowUpRight size={20} />
+                    </div>
 
-                    <th className="px-6 py-4 font-semibold">Received Date</th>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-foreground">
+                        {income.source}
+                      </p>
 
-                    <th className="px-6 py-4 text-right font-semibold">
-                      Amount
-                    </th>
-
-                    <th className="px-6 py-4 text-center font-semibold">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-border">
-                  {sortedIncomes.map((income, index) => (
-                    <motion.tr
-                      key={income.id}
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: Math.min(index, 10) * 0.04,
-                      }}
-                      className="group transition-colors duration-200 hover:bg-muted/50"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand-dark transition-transform duration-300 group-hover:scale-110 dark:text-brand">
-                            <ArrowUpRight size={20} />
-                          </div>
-
-                          <span className="font-semibold text-foreground">
-                            {income.source}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {formatDate(income.receivedAt)}
-                      </td>
+                      </p>
+                    </div>
 
-                      <td className="px-6 py-4 text-right font-bold text-brand-dark dark:text-brand">
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <p className="text-sm font-bold text-brand-dark dark:text-brand">
                         + {formatCurrency(income.amount)}
-                      </td>
+                      </p>
 
-                      <td className="px-6 py-4">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => openEditDialog(income)}
-                            title="Edit income"
-                            className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-brand/10 hover:text-brand active:scale-90"
-                          >
-                            <Pencil size={17} />
-                          </button>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => openEditDialog(income)}
+                          title="Edit income"
+                          aria-label="Edit income"
+                          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-all active:scale-90 active:bg-brand/10 active:text-brand"
+                        >
+                          <Pencil size={16} />
+                        </button>
 
-                          <button
-                            onClick={() => setDeletingIncome(income)}
-                            title="Delete income"
-                            className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-expense/10 hover:text-expense active:scale-90"
-                          >
-                            <Trash2 size={17} />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                        <button
+                          onClick={() => setDeletingIncome(income)}
+                          title="Delete income"
+                          aria-label="Delete income"
+                          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-all active:scale-90 active:bg-expense/10 active:text-expense"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  </motion.li>
+                ))}
+              </ul>
+
+              {/* TABLET / DESKTOP: table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[650px] text-left">
+                  <thead>
+                    <tr className="bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
+                      <th className="px-6 py-4 font-semibold">Income Source</th>
+
+                      <th className="px-6 py-4 font-semibold">
+                        Received Date
+                      </th>
+
+                      <th className="px-6 py-4 text-right font-semibold">
+                        Amount
+                      </th>
+
+                      <th className="px-6 py-4 text-center font-semibold">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-border">
+                    {sortedIncomes.map((income, index) => (
+                      <motion.tr
+                        key={income.id}
+                        initial={{ opacity: 0, x: -16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: 0.4,
+                          delay: Math.min(index, 10) * 0.04,
+                        }}
+                        className="group transition-colors duration-200 hover:bg-muted/50"
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand-dark transition-transform duration-300 group-hover:scale-110 dark:text-brand">
+                              <ArrowUpRight size={20} />
+                            </div>
+
+                            <span className="font-semibold text-foreground">
+                              {income.source}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="px-6 py-4 text-sm text-muted-foreground">
+                          {formatDate(income.receivedAt)}
+                        </td>
+
+                        <td className="px-6 py-4 text-right font-bold text-brand-dark dark:text-brand">
+                          + {formatCurrency(income.amount)}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => openEditDialog(income)}
+                              title="Edit income"
+                              className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-brand/10 hover:text-brand active:scale-90"
+                            >
+                              <Pencil size={17} />
+                            </button>
+
+                            <button
+                              onClick={() => setDeletingIncome(income)}
+                              title="Delete income"
+                              className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-expense/10 hover:text-expense active:scale-90"
+                            >
+                              <Trash2 size={17} />
+                            </button>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </motion.div>
 

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Sidenav from "./_components/Sidenav";
 import DashboardHeader from "./_components/DashboardHeader";
 import QuickActions from "./_components/QuickActions";
+import MobileBottomNav from "./_components/MobileBottomNav";
 
 function DashboardLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -66,17 +67,21 @@ function DashboardLayout({ children }) {
           onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
 
-        {/* Page Content (fades in on every page change) */}
+        {/* Page Content (fades in on every page change).
+            "pb-24" leaves room for the bottom bar on phones only. */}
         <motion.main
           key={pathname}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="min-w-0"
+          className="min-w-0 pb-24 md:pb-0"
         >
           {children}
         </motion.main>
       </div>
+
+      {/* Phone-only bottom navigation */}
+      <MobileBottomNav onMore={() => setMobileMenuOpen(true)} />
 
       {/* Floating quick-add button + Ctrl+K search */}
       <QuickActions />

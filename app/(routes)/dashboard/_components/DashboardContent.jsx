@@ -967,64 +967,111 @@ function DashboardContent({
           </div>
 
           {recentExpenses.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[650px] text-left">
-                <thead className="bg-muted/60">
-                  <tr className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <th className="px-6 py-4">Date</th>
-                    <th className="px-6 py-4">Expense Name</th>
-                    <th className="px-6 py-4">Category</th>
-                    <th className="px-6 py-4 text-right">Amount</th>
-                  </tr>
-                </thead>
+            <>
+              {/* PHONE: one card per transaction */}
+              <ul className="divide-y divide-border md:hidden">
+                {recentExpenses.map((expense, index) => (
+                  <motion.li
+                    key={expense.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.35, delay: index * 0.04 }}
+                    className="flex items-center gap-3 px-4 py-3.5"
+                  >
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-expense/10">
+                      <Receipt size={17} className="text-expense" />
+                    </div>
 
-                <tbody className="divide-y divide-border">
-                  {recentExpenses.map((expense, index) => (
-                    <motion.tr
-                      key={expense.id}
-                      initial={{ opacity: 0, x: -16 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: index * 0.05 }}
-                      className="transition-colors hover:bg-muted/50"
-                    >
-                      <td className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
-                        {formatDate(expense.createdAt)}
-                      </td>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {expense.name}
+                      </p>
 
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-expense/10">
-                            <Receipt size={17} className="text-expense" />
-                          </div>
-                          <span className="font-semibold text-foreground">
-                            {expense.name}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{
-                              backgroundColor: getCategoryColor(
-                                expense.budgetId
-                              ),
-                            }}
-                          />
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: getCategoryColor(expense.budgetId),
+                          }}
+                        />
+                        <span className="truncate">
                           {getCategoryName(expense.budgetId)}
                         </span>
-                      </td>
+                        <span>·</span>
+                        <span className="shrink-0">
+                          {formatDate(expense.createdAt)}
+                        </span>
+                      </p>
+                    </div>
 
-                      <td className="whitespace-nowrap px-6 py-4 text-right font-bold text-expense">
-                        - {formatMoney(expense.amount)}
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    <p className="shrink-0 text-sm font-bold text-expense">
+                      - {formatMoney(expense.amount)}
+                    </p>
+                  </motion.li>
+                ))}
+              </ul>
+
+              {/* TABLET / DESKTOP: table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[650px] text-left">
+                  <thead className="bg-muted/60">
+                    <tr className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      <th className="px-6 py-4">Date</th>
+                      <th className="px-6 py-4">Expense Name</th>
+                      <th className="px-6 py-4">Category</th>
+                      <th className="px-6 py-4 text-right">Amount</th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-border">
+                    {recentExpenses.map((expense, index) => (
+                      <motion.tr
+                        key={expense.id}
+                        initial={{ opacity: 0, x: -16 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: index * 0.05 }}
+                        className="transition-colors hover:bg-muted/50"
+                      >
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
+                          {formatDate(expense.createdAt)}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-expense/10">
+                              <Receipt size={17} className="text-expense" />
+                            </div>
+                            <span className="font-semibold text-foreground">
+                              {expense.name}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{
+                                backgroundColor: getCategoryColor(
+                                  expense.budgetId
+                                ),
+                              }}
+                            />
+                            {getCategoryName(expense.budgetId)}
+                          </span>
+                        </td>
+
+                        <td className="whitespace-nowrap px-6 py-4 text-right font-bold text-expense">
+                          - {formatMoney(expense.amount)}
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <div className="p-10 text-center">
               <Receipt size={35} className="mx-auto text-muted-foreground/50" />
