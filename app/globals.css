@@ -56,18 +56,18 @@
 }
 
 /* ============================================================
-   LIGHT THEME  |  Navy #0F172A  +  Emerald #10B981  +  Soft White #F8FAFC
+   SIMPLE DEMO THEME  |  White + Emerald accent, flat cards
    ============================================================ */
 :root {
   /* Brand palette */
   --navy: #0f172a;
   --brand: #10b981;
   --brand-dark: #059669;
-  --income: #10b981;
-  --expense: #ef4444;
+  --income: #059669;
+  --expense: #dc2626;
 
   /* Base */
-  --background: #f8fafc;
+  --background: #ffffff;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
@@ -76,41 +76,41 @@
 
   /* Primary = Emerald (buttons, key actions) */
   --primary: #10b981;
-  --primary-foreground: #0f172a;
+  --primary-foreground: #ffffff;
 
   /* Neutrals */
-  --secondary: #f1f5f9;
+  --secondary: #f3f4f6;
   --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #ecfdf5;
-  --accent-foreground: #065f46;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #0f172a;
 
   /* Alerts */
-  --destructive: #ef4444;
+  --destructive: #dc2626;
 
   /* Lines and focus */
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
   --ring: #10b981;
 
   /* Charts */
   --chart-1: #10b981;
   --chart-2: #14b8a6;
   --chart-3: #38bdf8;
-  --chart-4: #64748b;
-  --chart-5: #ef4444;
+  --chart-4: #6b7280;
+  --chart-5: #dc2626;
 
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
-  /* Sidebar = Navy */
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
+  /* Sidebar = plain white */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
   --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #0f172a;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f4f6;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e5e7eb;
   --sidebar-ring: #10b981;
 }
 
@@ -135,8 +135,8 @@
   --secondary-foreground: #f8fafc;
   --muted: #1e293b;
   --muted-foreground: #94a3b8;
-  --accent: #134e4a;
-  --accent-foreground: #a7f3d0;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
 
   --destructive: #f87171;
 
@@ -176,73 +176,51 @@
 }
 
 /* ============================================================
-   ANIMATIONS
+   ANIMATIONS (kept so existing class names do not break)
    ============================================================ */
-
-/* Budget card fade in */
 @keyframes budgetFadeIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-/* Soft floating effect (dashboard preview image, icons) */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.animate-float {
-  animation: float 5s ease-in-out infinite;
-}
-
-/* Slow glowing pulse behind hero image */
-@keyframes glowPulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.6;
-    transform: scale(1.08);
-  }
-}
-
+/* Simple demo: no floating or glowing effects */
+.animate-float,
 .animate-glow {
-  animation: glowPulse 6s ease-in-out infinite;
+  animation: none !important;
+}
+
+/* ============================================================
+   SIMPLE DEMO OVERRIDES  (flat look)
+   Delete this whole block to get the premium look back.
+   ============================================================ */
+
+/* Remove soft glow blobs */
+[class*="blur-3xl"],
+[class*="blur-2xl"] {
+  display: none !important;
+}
+
+/* Flat cards: no heavy shadows (dialogs and menus keep theirs) */
+[class*="shadow-"]:not([role="dialog"]):not([role="menu"]):not([data-slot="dialog-content"]):not([data-slot="dropdown-menu-content"]) {
+  box-shadow: none !important;
 }
 
 /* ============================================================
    HELPERS
    ============================================================ */
 
-/* Navy to emerald gradient text for headings */
+/* Plain text instead of gradient text */
 .text-gradient-brand {
-  background: linear-gradient(135deg, #0f172a 0%, #10b981 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #0f172a;
 }
 
 .dark .text-gradient-brand {
-  background: linear-gradient(135deg, #f8fafc 0%, #34d399 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #f8fafc;
 }
 
 /* Hide scrollbar (sidebar) */
