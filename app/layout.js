@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
         className={`${outfit.variable} ${geistMono.variable} h-full antialiased`}
       >
         <body
-          className={`${outfit.className} min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0F172A] dark:text-[#F8FAFC]`}
+          className={`${outfit.className} min-h-full flex flex-col bg-background text-foreground`}
         >
           <ThemeProvider
             attribute="class"

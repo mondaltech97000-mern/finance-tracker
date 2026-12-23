@@ -67,7 +67,7 @@
   --expense: #ef4444;
 
   /* Base */
-  --background: #f8fafc;
+  --background: var(--app-background, #f8fafc);
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
@@ -121,7 +121,7 @@
   --income: #34d399;
   --expense: #f87171;
 
-  --background: #0f172a;
+  --background: var(--app-background, #0f172a);
   --foreground: #f8fafc;
   --card: #1e293b;
   --card-foreground: #f8fafc;
@@ -158,6 +158,46 @@
   --sidebar-accent-foreground: #f8fafc;
   --sidebar-border: rgba(148, 163, 184, 0.15);
   --sidebar-ring: #10b981;
+}
+
+:root[data-app-background="blue"] {
+  --app-background: #eff6ff;
+}
+
+.dark[data-app-background="blue"] {
+  --app-background: #101b32;
+}
+
+:root[data-app-background="sage"] {
+  --app-background: #f0fdf4;
+}
+
+.dark[data-app-background="sage"] {
+  --app-background: #10231b;
+}
+
+:root[data-app-background="lavender"] {
+  --app-background: #f5f3ff;
+}
+
+.dark[data-app-background="lavender"] {
+  --app-background: #211b32;
+}
+
+:root[data-app-background="sand"] {
+  --app-background: #fff7ed;
+}
+
+.dark[data-app-background="sand"] {
+  --app-background: #2a1c13;
+}
+
+:root[data-app-background="slate"] {
+  --app-background: #f1f5f9;
+}
+
+.dark[data-app-background="slate"] {
+  --app-background: #172033;
 }
 
 @layer base {

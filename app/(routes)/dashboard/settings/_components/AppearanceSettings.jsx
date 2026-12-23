@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
 import { Palette, Sun, Moon, Monitor, Check } from "lucide-react";
+import { backgroundStorageKey } from "@/components/theme-provider";
 
 const options = [
   { id: "light", label: "Light", description: "Clean and bright", icon: Sun },
@@ -14,6 +15,15 @@ const options = [
     description: "Match your device",
     icon: Monitor,
   },
+];
+
+const backgroundOptions = [
+  { id: "default", label: "Default" },
+  { id: "blue", label: "Sky blue" },
+  { id: "sage", label: "Sage green" },
+  { id: "lavender", label: "Lavender" },
+  { id: "sand", label: "Warm sand" },
+  { id: "slate", label: "Slate" },
 ];
 
 // Small preview of how each theme looks
@@ -66,10 +76,31 @@ function ThemePreview({ mode }) {
 export default function AppearanceSettings() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [backgroundColor, setBackgroundColor] = useState("default");
 
   useEffect(() => {
+    const savedBackground = localStorage.getItem(backgroundStorageKey);
+    if (backgroundOptions.some((option) => option.id === savedBackground)) {
+      setBackgroundColor(savedBackground);
+    }
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    const selectedBackground = backgroundOptions.find(
+      (option) => option.id === backgroundColor,
+    );
+
+    if (selectedBackground.id === "default") {
+      document.documentElement.removeAttribute("data-app-background");
+    } else {
+      document.documentElement.dataset.appBackground = selectedBackground.id;
+    }
+
+    localStorage.setItem(backgroundStorageKey, selectedBackground.id);
+  }, [backgroundColor, mounted]);
 
   // Clean up the old "winter" theme if it is still saved in this browser
   useEffect(() => {
@@ -160,6 +191,30 @@ export default function AppearanceSettings() {
             );
           })}
         </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="background-color"
+          className="mb-2 block text-sm font-semibold text-foreground"
+        >
+          Background color
+        </label>
+        <select
+          id="background-color"
+          value={backgroundColor}
+          onChange={(event) => setBackgroundColor(event.target.value)}
+          className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:max-w-sm"
+        >
+          {backgroundOptions.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Your background color is saved on this device and adapts to your theme.
+        </p>
       </div>
 
       <p className="text-xs text-muted-foreground">
